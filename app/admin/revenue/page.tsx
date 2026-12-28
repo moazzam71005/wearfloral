@@ -21,14 +21,14 @@ export default function AdminRevenuePage() {
     (o) => o.status === "Processing" || o.status === "Shipped" || o.status === "Delivered"
   );
   const offlineTotals = getOfflineSalesTotals(allProducts, orders);
-  const totalSales =
-    completedOrders.reduce((sum, o) => sum + o.total, 0) + offlineTotals.revenue;
+  const onlineSales = completedOrders.reduce((sum, o) => sum + o.total, 0);
+  const totalSales = onlineSales + offlineTotals.revenue;
   const totalProfit =
     completedOrders.reduce(
       (sum, o) => sum + o.items.reduce((s, i) => s + calcProfit(i.discountPrice, i.purchasePrice), 0),
       0
     ) + offlineTotals.profit;
-  const aov = completedOrders.length > 0 ? totalSales / completedOrders.length : 0;
+  const aov = completedOrders.length > 0 ? onlineSales / completedOrders.length : 0;
   const cancelledCount = orders.filter((o) => o.status === "Cancelled").length;
 
   const chartData = useMemo(() => buildRevenueByDate(orders, allProducts), [orders, allProducts]);

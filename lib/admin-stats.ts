@@ -2,6 +2,13 @@ import type { DashboardStats, Order, Product } from "./types";
 import { getOfflineSaleProfit, getOfflineSaleRevenue } from "./types";
 import { getOfflineSoldProducts } from "./products";
 
+/** Local calendar day (YYYY-MM-DD), so late-night orders land on the right day. */
+function toDayKey(date: Date): string {
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${date.getFullYear()}-${month}-${day}`;
+}
+
 function offlineSaleTotals(products: Product[], orders: Order[]) {
   return getOfflineSoldProducts(products, orders).reduce(
     (acc, product) => ({
@@ -16,9 +23,9 @@ export function getDashboardStats(
   products: Product[],
   orders: Order[]
 ): DashboardStats {
-  const today = new Date().toISOString().split("T")[0];
-  const ordersToday = orders.filter((o) =>
-    o.createdAt.startsWith(today)
+  const today = toDayKey(new Date());
+  const ordersToday = orders.filter(
+    (o) => toDayKey(new Date(o.createdAt)) === today
   ).length;
 
   const completedOrders = orders.filter(
@@ -63,10 +70,7 @@ export function buildRevenueByDate(orders: Order[], products: Product[] = []) {
         o.status === "Delivered"
     )
     .forEach((order) => {
-      const date = new Date(order.createdAt).toLocaleDateString("en-US", {
-        month: "short",
-        day: "numeric",
-      });
+      const date = toDayKey(new Date(order.createdAt));
       const current = map.get(date) ?? { revenue: 0, profit: 0, orders: 0 };
       const profit = order.items.reduce(
         (sum, item) => sum + (item.discountPrice - item.purchasePrice),
@@ -80,10 +84,7 @@ export function buildRevenueByDate(orders: Order[], products: Product[] = []) {
     });
 
   getOfflineSoldProducts(products, orders).forEach((product) => {
-    const date = new Date(product.createdAt).toLocaleDateString("en-US", {
-      month: "short",
-      day: "numeric",
-    });
+    const date = toDayKey(new Date(product.createdAt));
     const current = map.get(date) ?? { revenue: 0, profit: 0, orders: 0 };
     map.set(date, {
       revenue: current.revenue + getOfflineSaleRevenue(product),
@@ -93,8 +94,15 @@ export function buildRevenueByDate(orders: Order[], products: Product[] = []) {
   });
 
   return Array.from(map.entries())
-    .map(([date, data]) => ({ date, ...data }))
-    .slice(-14);
+    .sort(([a], [b]) => a.localeCompare(b))
+    .slice(-14)
+    .map(([key, data]) => ({
+      date: new Date(`${key}T00:00:00`).toLocaleDateString("en-US", {
+        month: "short",
+        day: "numeric",
+      }),
+      ...data,
+    }));
 }
 
 export function buildRevenueByBrand(orders: Order[], products: Product[] = []) {
