@@ -11,7 +11,11 @@ import {
 import { supabase } from "@/lib/supabase";
 import { mapDbProduct, productToDb } from "@/lib/db-mappers";
 import { PRODUCT_IMAGE_BUCKET, REVIEW_IMAGE_BUCKET } from "@/lib/constants";
-import { sortProductsForDisplay } from "@/lib/products";
+import {
+  CONFIRMED_STATUSES,
+  getProductIdsToRelist,
+  sortProductsForDisplay,
+} from "@/lib/products";
 import { getReviewImageUrl } from "@/lib/supabase";
 import type {
   CustomerWithStats,
@@ -372,19 +376,21 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
         .eq("id", id);
       if (err) throw err;
 
-      const productIds = existing?.items.map((i) => i.productId) ?? [];
+      const productIds = existing?.items.map((i) => i.productId).filter(Boolean) ?? [];
 
       // Confirming payment / shipping: mark unique pieces sold.
-      const confirmStatuses: OrderStatus[] = ["Processing", "Shipped", "Delivered"];
-      if (existing && confirmStatuses.includes(status) && productIds.length > 0) {
+      if (existing && CONFIRMED_STATUSES.includes(status) && productIds.length > 0) {
         await supabase.from("products").update({ is_sold: true }).in("id", productIds);
         await refreshProducts();
       }
 
-      // Cancelled = not approved / no payment — put pieces back on the shop.
-      if (existing && status === "Cancelled" && productIds.length > 0) {
-        await supabase.from("products").update({ is_sold: false }).in("id", productIds);
-        await refreshProducts();
+      // Cancelled: put pieces back on the shop unless someone else bought them.
+      if (existing && status === "Cancelled") {
+        const relistIds = getProductIdsToRelist(existing, orders);
+        if (relistIds.length > 0) {
+          await supabase.from("products").update({ is_sold: false }).in("id", relistIds);
+          await refreshProducts();
+        }
       }
 
       await refreshOrders();
