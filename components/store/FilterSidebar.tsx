@@ -2,6 +2,7 @@
 
 import type { ProductFilters } from "@/lib/types";
 import { BRANDS } from "@/lib/constants";
+import { defaultFilters } from "@/lib/filters";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
@@ -31,10 +32,8 @@ export function FilterSidebar({
 
   const clearAll = () => {
     onChange({
+      ...defaultFilters,
       search: filters.search,
-      brands: [],
-      category: "all",
-      priceRange: [0, 50000],
       sort: filters.sort,
     });
     onClose?.();
@@ -90,6 +89,9 @@ export function FilterSidebar({
           <Input
             type="number"
             placeholder="Min"
+            aria-label="Minimum price"
+            min={0}
+            inputMode="numeric"
             value={filters.priceRange[0] || ""}
             onChange={(e) =>
               onChange({
@@ -102,11 +104,14 @@ export function FilterSidebar({
           <Input
             type="number"
             placeholder="Max"
-            value={filters.priceRange[1] === 50000 ? "" : filters.priceRange[1]}
+            aria-label="Maximum price"
+            min={0}
+            inputMode="numeric"
+            value={Number.isFinite(filters.priceRange[1]) ? filters.priceRange[1] : ""}
             onChange={(e) =>
               onChange({
                 ...filters,
-                priceRange: [filters.priceRange[0], Number(e.target.value) || 50000],
+                priceRange: [filters.priceRange[0], Number(e.target.value) || Infinity],
               })
             }
             className="text-sm"

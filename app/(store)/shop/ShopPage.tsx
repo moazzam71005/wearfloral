@@ -25,6 +25,12 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 
+const SORT_LABELS: Record<SortOption, string> = {
+  newest: "Newest",
+  "price-asc": "Price: Low to High",
+  "price-desc": "Price: High to Low",
+};
+
 export default function ShopPage() {
   const { products, isLoading } = useData();
   const searchParams = useSearchParams();
@@ -44,9 +50,10 @@ export default function ShopPage() {
     setFilters((prev) => ({
       ...prev,
       search,
-      brands: brand ? [brand] : prev.brands,
+      brands: brand ? [brand] : [],
       category,
     }));
+    setPage(1);
   }, [searchParams]);
 
   const filteredProducts = useMemo(
@@ -62,21 +69,25 @@ export default function ShopPage() {
   const hasMore = paginatedProducts.length < filteredProducts.length;
 
   const brandOptions = useMemo(() => {
-    const fromProducts = products
-      .filter((p) => {
-        if (filters.category === "bedsheet") return p.category === "bedsheet";
-        if (filters.category === "fabric") return p.category !== "bedsheet";
-        return true;
-      })
+    const stocked = products
+      .filter((p) => filters.category === "all" || p.category === filters.category)
       .map((p) => p.brand.trim())
       .filter(Boolean);
+    // Only list brands with pieces, plus any selected brand so it can be unticked.
+    const shown = new Set([...stocked, ...filters.brands]);
+    const known = BRANDS.filter((brand) => shown.has(brand));
+    const custom = Array.from(shown)
+      .filter((brand) => !(BRANDS as readonly string[]).includes(brand))
+      .sort((a, b) => a.localeCompare(b));
+    return [...known, ...custom];
+  }, [products, filters.category, filters.brands]);
 
-    if (filters.category === "bedsheet") {
-      return Array.from(new Set(fromProducts)).sort((a, b) => a.localeCompare(b));
-    }
+  const availableCount = filteredProducts.filter((p) => !p.isSold).length;
 
-    return Array.from(new Set([...BRANDS, ...fromProducts]));
-  }, [products, filters.category]);
+  const updateFilters = useCallback((next: ProductFilters) => {
+    setFilters(next);
+    setPage(1);
+  }, []);
 
   const handleSortChange = useCallback((value: string | null) => {
     if (!value) return;
@@ -99,7 +110,8 @@ export default function ShopPage() {
           {filters.category === "bedsheet" ? "Shop Bedsheets" : "Shop"}
         </h1>
         <p className="mt-1 text-stone-500">
-          {filteredProducts.length} piece{filteredProducts.length !== 1 ? "s" : ""} available
+          {availableCount} piece{availableCount !== 1 ? "s" : ""} available
+          {filters.search && <> for &ldquo;{filters.search}&rdquo;</>}
         </p>
         {filters.category === "bedsheet" && (
           <BedsheetHighlights className="mt-4" />
@@ -109,7 +121,7 @@ export default function ShopPage() {
       <div className="flex gap-8">
         <aside className="hidden w-64 shrink-0 lg:block">
           <div className="sticky top-24 rounded-xl border border-stone-200 p-5">
-            <FilterSidebar filters={filters} onChange={setFilters} brands={brandOptions} />
+            <FilterSidebar filters={filters} onChange={updateFilters} brands={brandOptions} />
           </div>
         </aside>
 
@@ -123,14 +135,14 @@ export default function ShopPage() {
               <SlidersHorizontal className="h-4 w-4" />
               Filters
             </Button>
-            <Select value={filters.sort} onValueChange={handleSortChange}>
-              <SelectTrigger className="w-[180px] ml-auto">
+            <Select items={SORT_LABELS} value={filters.sort} onValueChange={handleSortChange}>
+              <SelectTrigger className="w-[180px] ml-auto" aria-label="Sort by">
                 <SelectValue placeholder="Sort by" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="newest">Newest</SelectItem>
-                <SelectItem value="price-asc">Price: Low to High</SelectItem>
-                <SelectItem value="price-desc">Price: High to Low</SelectItem>
+                {Object.entries(SORT_LABELS).map(([value, label]) => (
+                  <SelectItem key={value} value={value}>{label}</SelectItem>
+                ))}
               </SelectContent>
             </Select>
           </div>
@@ -138,7 +150,7 @@ export default function ShopPage() {
           {filteredProducts.length === 0 ? (
             <div className="py-20 text-center">
               <p className="text-stone-500">No products match your filters.</p>
-              <Button variant="outline" className="mt-4" onClick={() => setFilters(defaultFilters)}>
+              <Button variant="outline" className="mt-4" onClick={() => updateFilters(defaultFilters)}>
                 Clear Filters
               </Button>
             </div>
@@ -168,7 +180,7 @@ export default function ShopPage() {
           </SheetHeader>
           <FilterSidebar
             filters={filters}
-            onChange={setFilters}
+            onChange={updateFilters}
             onClose={() => setMobileFiltersOpen(false)}
             isMobile
             brands={brandOptions}

@@ -1,4 +1,5 @@
 import type { Product, ProductFilters } from "./types";
+import { soldLast } from "./products";
 
 export function filterProducts(
   products: Product[],
@@ -47,14 +48,15 @@ export function filterProducts(
       break;
   }
 
-  return result;
+  // Array.sort is stable, so the chosen order is kept within each group.
+  return result.sort(soldLast);
 }
 
 export const defaultFilters: ProductFilters = {
   search: "",
   brands: [],
   category: "all",
-  priceRange: [0, 50000],
+  priceRange: [0, Infinity],
   sort: "newest",
 };
 
