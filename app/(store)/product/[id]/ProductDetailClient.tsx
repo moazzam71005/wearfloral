@@ -84,7 +84,7 @@ export default function ProductDetailClient({
               sizes="(max-width: 1024px) 100vw, 50vw"
             />
             {discount > 0 && !soldOut && (
-              <Badge className="absolute left-4 top-4 bg-rose-700 text-white">
+              <Badge className="absolute left-4 top-4 bg-rose-600 text-white">
                 -{discount}%
               </Badge>
             )}
@@ -150,7 +150,7 @@ export default function ProductDetailClient({
 
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
             <Button
-              className="h-12 gap-2 bg-rose-700 px-6 text-white hover:bg-rose-700"
+              className="h-12 gap-2 bg-rose-600 px-6 text-white hover:bg-rose-700"
               onClick={inCart ? openCart : handleAddToCart}
               disabled={soldOut}
             >

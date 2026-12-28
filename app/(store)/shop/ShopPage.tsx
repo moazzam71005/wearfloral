@@ -182,13 +182,15 @@ export default function ShopPage() {
           <SheetHeader>
             <SheetTitle>Filters</SheetTitle>
           </SheetHeader>
-          <FilterSidebar
-            filters={filters}
-            onChange={updateFilters}
-            onClose={() => setMobileFiltersOpen(false)}
-            isMobile
-            brands={brandOptions}
-          />
+          <div className="px-4 pb-6">
+            <FilterSidebar
+              filters={filters}
+              onChange={updateFilters}
+              onClose={() => setMobileFiltersOpen(false)}
+              isMobile
+              brands={brandOptions}
+            />
+          </div>
         </SheetContent>
       </Sheet>
     </div>

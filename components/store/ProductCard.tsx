@@ -63,7 +63,7 @@ export function ProductCard({ product, priority }: ProductCardProps) {
             onClick={handleQuickAdd}
             disabled={inCart}
             aria-label={inCart ? `${product.name} is in your cart` : `Add ${product.name} to cart`}
-            className="absolute bottom-2.5 right-2.5 z-10 flex h-11 w-11 items-center justify-center gap-2 rounded-full bg-stone-900 text-sm font-semibold text-white transition duration-300 disabled:bg-stone-600 can-hover:inset-x-0 can-hover:bottom-0 can-hover:h-12 can-hover:w-full can-hover:translate-y-full can-hover:rounded-none can-hover:hover:bg-rose-700 can-hover:focus-visible:translate-y-0 can-hover:group-hover:translate-y-0 can-hover:disabled:hover:bg-stone-600"
+            className="absolute bottom-2.5 right-2.5 z-10 flex h-11 w-11 items-center justify-center gap-2 rounded-full bg-stone-900 text-sm font-semibold text-white transition duration-300 disabled:bg-stone-600 can-hover:inset-x-0 can-hover:bottom-0 can-hover:h-12 can-hover:w-full can-hover:rounded-none can-hover:opacity-0 can-hover:hover:bg-rose-700 can-hover:focus-visible:opacity-100 can-hover:focus-visible:-outline-offset-4 can-hover:group-hover:opacity-100 can-hover:disabled:hover:bg-stone-600"
           >
             {inCart ? <Check className="h-4 w-4" /> : <ShoppingBag className="h-4 w-4" />}
             <span className="hidden can-hover:inline">{inCart ? "In Cart" : "Add to Cart"}</span>
