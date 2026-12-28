@@ -1,8 +1,5 @@
 import { MessageCircle, Smartphone, Building2 } from "lucide-react";
-import {
-  PAYMENT_METHODS_LABEL,
-  PAYMENT_HOWITWORKS,
-} from "@/lib/constants";
+import { PAYMENT_HOWITWORKS } from "@/lib/constants";
 
 export function PaymentInfo() {
   return (
@@ -21,7 +18,7 @@ export function PaymentInfo() {
           {PAYMENT_HOWITWORKS}
         </p>
 
-        <div className="mt-8 grid gap-4 sm:grid-cols-3">
+        <div className="mt-8 grid grid-cols-3 gap-2 sm:gap-4">
           <div className="rounded-2xl bg-stone-50 px-4 py-5">
             <Smartphone className="mx-auto h-5 w-5 text-rose-400" />
             <p className="mt-3 text-sm font-semibold text-stone-900">EasyPaisa</p>
@@ -38,9 +35,8 @@ export function PaymentInfo() {
 
         <p className="mt-6 inline-flex items-center gap-2 text-sm text-stone-600">
           <MessageCircle className="h-4 w-4 text-[#25D366]" />
-          Account number &amp; details are shared on WhatsApp after you checkout
+          We share account details on WhatsApp after you check out
         </p>
-        <p className="mt-2 text-xs text-stone-400">{PAYMENT_METHODS_LABEL}</p>
       </div>
     </section>
   );

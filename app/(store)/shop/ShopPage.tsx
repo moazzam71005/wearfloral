@@ -122,7 +122,7 @@ export default function ShopPage() {
 
       <div className="flex gap-8">
         <aside className="hidden w-64 shrink-0 lg:block">
-          <div className="sticky top-24 rounded-xl border border-stone-200 p-5">
+          <div className="sticky top-28 rounded-xl border border-stone-200 p-5">
             <FilterSidebar filters={filters} onChange={updateFilters} brands={brandOptions} />
           </div>
         </aside>

@@ -40,12 +40,14 @@ export function Hero() {
               <input
                 type="text"
                 placeholder="Search by brand or fabric…"
+                aria-label="Search by brand or fabric"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="flex-1 rounded-l-xl border border-r-0 border-stone-200 bg-stone-50 px-4 py-3 text-sm outline-none focus:border-rose-400 focus:ring-2 focus:ring-rose-400/20"
+                className="min-w-0 flex-1 rounded-l-xl border border-r-0 border-stone-200 bg-stone-50 px-4 py-3 text-sm outline-none focus:border-rose-400 focus:ring-2 focus:ring-rose-400/20"
               />
               <button
                 type="submit"
+                aria-label="Search"
                 className="flex items-center gap-2 rounded-r-xl bg-rose-500 px-5 py-3 text-sm font-semibold text-white hover:bg-rose-600"
               >
                 <Search className="h-4 w-4" />

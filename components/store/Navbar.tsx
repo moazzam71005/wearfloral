@@ -33,18 +33,19 @@ export function Navbar() {
   return (
     <>
       <div className="bg-rose-500 py-2 text-center text-xs font-medium tracking-wide text-white sm:text-sm">
-        {PAYMENT_METHODS_LABEL} &nbsp;·&nbsp; Premium unstitched fabrics
+        {PAYMENT_METHODS_LABEL}
+        <span className="hidden sm:inline"> &nbsp;·&nbsp; Premium unstitched fabrics</span>
       </div>
 
       <header className="sticky top-0 z-50 border-b border-stone-100 bg-white/95 backdrop-blur-md">
-        <div className="mx-auto flex h-24 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto flex h-[72px] sm:h-24 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
           <Link href="/" className="shrink-0">
             <Image
               src="/logo.png"
               alt="Wear Floral"
               width={280}
               height={112}
-              className="h-20 w-auto object-contain sm:h-24"
+              className="h-16 w-auto object-contain sm:h-24"
               priority
             />
           </Link>
@@ -68,11 +69,12 @@ export function Navbar() {
                   autoFocus
                   type="search"
                   placeholder="Search fabrics…"
+                  aria-label="Search fabrics"
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   className="h-9 w-48 border-stone-200 text-sm focus-visible:ring-rose-400"
                 />
-                <Button type="button" variant="ghost" size="icon" onClick={() => setSearchOpen(false)}>
+                <Button type="button" variant="ghost" size="icon" aria-label="Close search" onClick={() => setSearchOpen(false)}>
                   <X className="h-4 w-4" />
                 </Button>
               </form>
@@ -95,6 +97,7 @@ export function Navbar() {
                   size="icon"
                   onClick={() => setUserMenuOpen(!userMenuOpen)}
                   aria-label="Account"
+                  aria-expanded={userMenuOpen}
                 >
                   <User className="h-5 w-5" />
                 </Button>
@@ -133,7 +136,7 @@ export function Navbar() {
               size="icon"
               className="relative"
               onClick={openCart}
-              aria-label="Open cart"
+              aria-label={`Open cart, ${itemCount} item${itemCount !== 1 ? "s" : ""}`}
             >
               <ShoppingBag className="h-5 w-5" />
               {itemCount > 0 && (
@@ -148,7 +151,8 @@ export function Navbar() {
               size="icon"
               className="lg:hidden"
               onClick={() => setMobileOpen(!mobileOpen)}
-              aria-label="Toggle menu"
+              aria-label="Menu"
+              aria-expanded={mobileOpen}
             >
               {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </Button>
@@ -163,6 +167,7 @@ export function Navbar() {
                 <Input
                   type="search"
                   placeholder="Search fabrics…"
+                  aria-label="Search fabrics"
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   className="pl-9"

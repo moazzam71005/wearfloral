@@ -27,7 +27,7 @@ export function ProductRow({ title, label, products, viewAllHref, highlights }: 
   if (products.length === 0) return null;
 
   return (
-    <section className="py-14">
+    <section className="py-10">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mb-8 flex items-start justify-between gap-4">
           <div>
