@@ -125,7 +125,7 @@ export function FilterSidebar({
 
       {isMobile && onClose && (
         <Button
-          className="w-full bg-rose-500 hover:bg-rose-600 text-white"
+          className="w-full bg-rose-600 hover:bg-rose-700 text-white"
           onClick={onClose}
         >
           Apply Filters

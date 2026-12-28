@@ -23,7 +23,7 @@ export default function CartPage() {
         <ShoppingBag className="mx-auto h-16 w-16 text-stone-300" />
         <h1 className="mt-4 text-2xl font-bold text-stone-900">Your cart is empty</h1>
         <p className="mt-2 text-stone-500">Browse our unstitched fabric collection.</p>
-        <Button className="mt-6 bg-rose-500 hover:bg-rose-600 text-white" asChild>
+        <Button className="mt-6 h-12 px-6 bg-rose-600 hover:bg-rose-700 text-white" asChild>
           <Link href="/shop">Start Shopping</Link>
         </Button>
       </div>
@@ -40,17 +40,17 @@ export default function CartPage() {
           {items.map((item) => (
             <div key={item.productId} className="flex gap-4 rounded-xl border border-stone-200 p-4">
               <div className="relative h-28 w-24 shrink-0 overflow-hidden rounded-lg bg-stone-100">
-                <Image src={item.imageUrl} alt={item.name} fill className="object-cover" />
+                <Image src={item.imageUrl || "/placeholder-product.svg"} alt={item.name} fill className="object-cover" />
               </div>
               <div className="flex flex-1 flex-col">
-                <Link href={`/product/${item.productId}`} className="font-medium text-stone-900 hover:text-rose-500">
+                <Link href={`/product/${item.productId}`} className="font-medium text-stone-900 hover:text-rose-600">
                   {item.name}
                 </Link>
                 <p className="mt-1 font-semibold">{formatCurrency(item.discountPrice)}</p>
                 <Button
                   variant="ghost"
                   size="sm"
-                  className="mt-auto w-fit text-stone-400 hover:text-red-500"
+                  className="mt-auto w-fit text-stone-500 hover:text-red-500"
                   onClick={() => removeItem(item.productId)}
                 >
                   <Trash2 className="h-4 w-4 mr-1" /> Remove
@@ -78,7 +78,7 @@ export default function CartPage() {
               <span>{formatCurrency(total)}</span>
             </div>
           </div>
-          <Button className="mt-6 w-full gap-2 bg-[#25D366] text-white hover:bg-[#1ebe57]" size="lg" asChild>
+          <Button className="mt-6 h-12 w-full gap-2 bg-whatsapp text-white hover:bg-whatsapp-dark" size="lg" asChild>
             <Link href="/checkout">Proceed to WhatsApp Checkout</Link>
           </Button>
         </div>

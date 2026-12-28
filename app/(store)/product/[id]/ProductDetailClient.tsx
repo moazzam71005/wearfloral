@@ -65,9 +65,9 @@ export default function ProductDetailClient({
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
       <nav className="mb-6 text-sm text-stone-500" aria-label="Breadcrumb">
-        <Link href="/" className="hover:text-rose-500">Home</Link>
+        <Link href="/" className="hover:text-rose-600">Home</Link>
         <span className="mx-2">/</span>
-        <Link href="/shop" className="hover:text-rose-500">Shop</Link>
+        <Link href="/shop" className="hover:text-rose-600">Shop</Link>
         <span className="mx-2">/</span>
         <span className="text-stone-900">{product.name}</span>
       </nav>
@@ -84,7 +84,7 @@ export default function ProductDetailClient({
               sizes="(max-width: 1024px) 100vw, 50vw"
             />
             {discount > 0 && !soldOut && (
-              <Badge className="absolute left-4 top-4 bg-rose-500 text-white">
+              <Badge className="absolute left-4 top-4 bg-rose-700 text-white">
                 -{discount}%
               </Badge>
             )}
@@ -131,7 +131,7 @@ export default function ProductDetailClient({
               {formatCurrency(storefrontPrice)}
             </span>
             {!soldOut && discount > 0 && (
-              <span className="text-lg text-stone-400 line-through">
+              <span className="text-lg text-stone-500 line-through">
                 {formatCurrency(product.displayPrice)}
               </span>
             )}
@@ -150,7 +150,7 @@ export default function ProductDetailClient({
 
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
             <Button
-              className="h-12 gap-2 bg-rose-500 px-6 text-white hover:bg-rose-600"
+              className="h-12 gap-2 bg-rose-700 px-6 text-white hover:bg-rose-700"
               onClick={inCart ? openCart : handleAddToCart}
               disabled={soldOut}
             >
@@ -193,7 +193,7 @@ export default function ProductDetailClient({
                     />
                   </div>
                 ) : (
-                  <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-rose-100 text-lg font-semibold text-rose-500">
+                  <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-rose-100 text-lg font-semibold text-rose-600">
                     {review.customerName.charAt(0).toUpperCase()}
                   </div>
                 )}

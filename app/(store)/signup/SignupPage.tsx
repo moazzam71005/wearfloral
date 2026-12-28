@@ -108,7 +108,7 @@ export default function SignupPage() {
           />
         </div>
         <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-rose-50">
-          <Mail className="h-7 w-7 text-rose-500" />
+          <Mail className="h-7 w-7 text-rose-600" />
         </div>
         <h1 className="mt-4 text-2xl font-bold text-stone-900">Check your email</h1>
         <p className="mt-3 text-sm leading-relaxed text-stone-600">
@@ -138,7 +138,7 @@ export default function SignupPage() {
             {resending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
             Resend email
           </Button>
-          <Button className="bg-rose-500 text-white hover:bg-rose-600" asChild>
+          <Button className="bg-rose-600 text-white hover:bg-rose-700" asChild>
             <Link href={`/login?next=${encodeURIComponent(next)}`}>
               I verified — Sign in
             </Link>
@@ -185,7 +185,7 @@ export default function SignupPage() {
               className="mt-1"
             />
             {fieldErrors[id] && (
-              <p className="mt-1 text-xs text-red-500">{fieldErrors[id]}</p>
+              <p className="mt-1 text-xs text-red-600">{fieldErrors[id]}</p>
             )}
           </div>
         ))}
@@ -195,7 +195,7 @@ export default function SignupPage() {
         <Button
           type="submit"
           disabled={loading}
-          className="w-full bg-rose-500 text-white hover:bg-rose-600"
+          className="h-11 w-full bg-rose-600 text-white hover:bg-rose-700"
         >
           {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
           Create Account
@@ -209,7 +209,7 @@ export default function SignupPage() {
         Already have an account?{" "}
         <Link
           href={`/login?next=${encodeURIComponent(next)}`}
-          className="font-medium text-rose-500 hover:underline"
+          className="font-medium text-rose-600 hover:underline"
         >
           Sign in
         </Link>

@@ -23,12 +23,12 @@ export function Hero() {
         <div className="grid min-h-[70vh] grid-cols-1 items-center gap-8 py-12 md:grid-cols-2 md:py-16">
           <div className="space-y-6">
             <div>
-              <p className="text-sm font-semibold uppercase tracking-widest text-rose-500">
+              <p className="text-sm font-semibold uppercase tracking-widest text-rose-600">
                 Premium Unstitched Fabrics
               </p>
               <h1 className="mt-3 font-heading text-4xl font-bold leading-tight text-stone-900 sm:text-5xl lg:text-6xl">
                 Branded Fabrics,{" "}
-                <span className="text-rose-500">Discounted </span> Prices
+                <span className="text-rose-600">Discounted </span> Prices
               </h1>
               <p className="mt-4 max-w-md text-base text-stone-500 sm:text-lg">
                 Discover unique unstitched pieces and King size bedsheets from Sapphire, Gul Ahmed, Khaadi, Nishat
@@ -48,7 +48,7 @@ export function Hero() {
               <button
                 type="submit"
                 aria-label="Search"
-                className="flex items-center gap-2 rounded-r-xl bg-rose-500 px-5 py-3 text-sm font-semibold text-white hover:bg-rose-600"
+                className="flex items-center gap-2 rounded-r-xl bg-rose-600 px-5 py-3 text-sm font-semibold text-white hover:bg-rose-700"
               >
                 <Search className="h-4 w-4" />
                 <span className="hidden sm:inline">Search</span>

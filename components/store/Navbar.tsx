@@ -32,7 +32,7 @@ export function Navbar() {
 
   return (
     <>
-      <div className="bg-rose-500 py-2 text-center text-xs font-medium tracking-wide text-white sm:text-sm">
+      <div className="bg-rose-600 py-2 text-center text-xs font-medium tracking-wide text-white sm:text-sm">
         {PAYMENT_METHODS_LABEL}
         <span className="hidden sm:inline"> &nbsp;·&nbsp; Premium unstitched fabrics</span>
       </div>
@@ -55,7 +55,7 @@ export function Navbar() {
               <Link
                 key={link.href}
                 href={link.href}
-                className="text-sm font-medium text-stone-600 hover:text-rose-500 transition-colors"
+                className="text-sm font-medium text-stone-600 hover:text-rose-600 transition-colors"
               >
                 {link.label}
               </Link>
@@ -125,7 +125,7 @@ export function Navbar() {
             ) : (
               <Link
                 href="/login"
-                className="hidden sm:inline-flex text-sm font-medium text-stone-600 hover:text-rose-500 px-2"
+                className="hidden sm:inline-flex text-sm font-medium text-stone-600 hover:text-rose-600 px-2"
               >
                 Sign In
               </Link>
@@ -140,7 +140,7 @@ export function Navbar() {
             >
               <ShoppingBag className="h-5 w-5" />
               {itemCount > 0 && (
-                <span className="absolute -right-0.5 -top-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-rose-500 text-[10px] font-bold text-white">
+                <span className="absolute -right-0.5 -top-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-rose-600 text-[10px] font-bold text-white">
                   {itemCount}
                 </span>
               )}
@@ -163,7 +163,7 @@ export function Navbar() {
           <div className="border-t border-stone-100 bg-white px-4 pb-4 pt-3 lg:hidden">
             <form onSubmit={handleSearch} className="mb-4">
               <div className="relative">
-                <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400" />
+                <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-500" />
                 <Input
                   type="search"
                   placeholder="Search fabrics…"
@@ -180,7 +180,7 @@ export function Navbar() {
                   key={link.href}
                   href={link.href}
                   onClick={() => setMobileOpen(false)}
-                  className="rounded-lg px-3 py-2.5 text-sm font-medium text-stone-700 hover:bg-stone-50 hover:text-rose-500"
+                  className="rounded-lg px-3 py-2.5 text-sm font-medium text-stone-700 hover:bg-stone-50 hover:text-rose-600"
                 >
                   {link.label}
                 </Link>
@@ -195,7 +195,7 @@ export function Navbar() {
                   </button>
                 </>
               ) : (
-                <Link href="/login" onClick={() => setMobileOpen(false)} className="rounded-lg px-3 py-2.5 text-sm font-medium text-rose-500 hover:bg-stone-50">
+                <Link href="/login" onClick={() => setMobileOpen(false)} className="rounded-lg px-3 py-2.5 text-sm font-medium text-rose-600 hover:bg-stone-50">
                   Sign In
                 </Link>
               )}

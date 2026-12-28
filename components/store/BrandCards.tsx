@@ -17,7 +17,7 @@ export function BrandCards({ products }: BrandCardsProps) {
     <section id="brands" className="py-14 bg-stone-50">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mb-8">
-          <p className="text-xs font-semibold uppercase tracking-widest text-rose-500">
+          <p className="text-xs font-semibold uppercase tracking-widest text-rose-600">
             Shop by Brand
           </p>
           <h2 className="mt-2 font-heading text-3xl font-bold text-stone-900 sm:text-4xl">
@@ -34,7 +34,7 @@ export function BrandCards({ products }: BrandCardsProps) {
                 href={`/shop?brand=${encodeURIComponent(brand)}`}
                 className="group flex flex-col items-center justify-center rounded-2xl border border-stone-200 bg-white p-6 text-center transition hover:border-rose-300 hover:shadow-md"
               >
-                <span className="text-lg font-bold text-stone-900 group-hover:text-rose-500 transition-colors">
+                <span className="text-lg font-bold text-stone-900 group-hover:text-rose-600 transition-colors">
                   {brand}
                 </span>
                 <span className="mt-1 text-xs text-stone-500">

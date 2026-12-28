@@ -45,7 +45,7 @@ export function CartDrawer() {
               {items.map((item) => (
                 <div key={item.productId} className="flex gap-3">
                   <div className="relative h-20 w-16 shrink-0 overflow-hidden rounded-lg bg-stone-100">
-                    <Image src={item.imageUrl} alt={item.name} fill className="object-cover" />
+                    <Image src={item.imageUrl || "/placeholder-product.svg"} alt={item.name} fill className="object-cover" />
                   </div>
                   <div className="flex flex-1 flex-col">
                     <h4 className="line-clamp-2 text-sm font-medium">{item.name}</h4>
@@ -55,7 +55,7 @@ export function CartDrawer() {
                     <Button
                       variant="ghost"
                       size="sm"
-                      className="mt-auto h-auto w-fit p-0 text-stone-400 hover:text-red-500"
+                      className="mt-auto h-auto w-fit p-0 text-stone-500 hover:text-red-500"
                       onClick={() => removeItem(item.productId)}
                     >
                       <Trash2 className="mr-1 h-3.5 w-3.5" /> Remove
@@ -79,10 +79,10 @@ export function CartDrawer() {
                 <span>Total</span>
                 <span>{formatCurrency(total)}</span>
               </div>
-              <Button className="w-full gap-2 bg-[#25D366] text-white hover:bg-[#1ebe57]" asChild onClick={closeCart}>
+              <Button className="h-12 w-full gap-2 bg-whatsapp text-white hover:bg-whatsapp-dark" asChild onClick={closeCart}>
                 <Link href="/checkout">Checkout on WhatsApp</Link>
               </Button>
-              <Button variant="outline" className="w-full" asChild>
+              <Button variant="outline" className="h-11 w-full" asChild>
                 <Link href="/cart" onClick={closeCart}>View Cart</Link>
               </Button>
             </div>

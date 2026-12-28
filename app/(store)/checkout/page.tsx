@@ -198,14 +198,14 @@ export default function CheckoutPage() {
         </p>
         <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:justify-center">
           {whatsappUrl && (
-            <Button className="gap-2 bg-[#25D366] text-white hover:bg-[#1ebe57]" asChild>
+            <Button className="h-12 gap-2 px-6 bg-whatsapp text-white hover:bg-whatsapp-dark" asChild>
               <a href={whatsappUrl} target="_blank" rel="noopener noreferrer">
                 <MessageCircle className="h-4 w-4" />
                 Send order on WhatsApp
               </a>
             </Button>
           )}
-          <Button variant="outline" asChild>
+          <Button variant="outline" className="h-12 px-6" asChild>
             <Link href="/shop">Continue shopping</Link>
           </Button>
         </div>
@@ -324,7 +324,7 @@ export default function CheckoutPage() {
             type="submit"
             size="lg"
             disabled={submitting}
-            className="mt-6 w-full gap-2 bg-[#25D366] text-white hover:bg-[#1ebe57]"
+            className="mt-6 h-12 w-full gap-2 bg-whatsapp text-white hover:bg-whatsapp-dark"
           >
             {submitting ? (
               <Loader2 className="h-4 w-4 animate-spin" />
@@ -333,7 +333,7 @@ export default function CheckoutPage() {
             )}
             {submitting ? "Preparing…" : "Order on WhatsApp"}
           </Button>
-          <p className="mt-3 text-center text-xs text-stone-400">
+          <p className="mt-3 text-center text-xs text-stone-500">
             Opens WhatsApp with your order details pre-filled
           </p>
         </div>

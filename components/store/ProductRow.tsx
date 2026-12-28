@@ -32,7 +32,7 @@ export function ProductRow({ title, label, products, viewAllHref, highlights }: 
         <div className="mb-8 flex items-start justify-between gap-4">
           <div>
             {label && (
-              <p className="text-xs font-semibold uppercase tracking-widest text-rose-500">
+              <p className="text-xs font-semibold uppercase tracking-widest text-rose-600">
                 {label}
               </p>
             )}
@@ -45,21 +45,21 @@ export function ProductRow({ title, label, products, viewAllHref, highlights }: 
             {viewAllHref && (
               <Link
                 href={viewAllHref}
-                className="mr-2 hidden text-sm font-medium text-stone-500 hover:text-rose-500 sm:block"
+                className="mr-2 hidden text-sm font-medium text-stone-500 hover:text-rose-600 sm:block"
               >
                 View All →
               </Link>
             )}
             <button
               onClick={() => scroll("left")}
-              className="hidden h-9 w-9 items-center justify-center rounded-full border border-stone-200 text-stone-500 transition hover:border-rose-400 hover:text-rose-500 sm:flex"
+              className="hidden h-9 w-9 items-center justify-center rounded-full border border-stone-200 text-stone-500 transition hover:border-rose-400 hover:text-rose-600 sm:flex"
               aria-label="Scroll left"
             >
               <ChevronLeft className="h-4 w-4" />
             </button>
             <button
               onClick={() => scroll("right")}
-              className="hidden h-9 w-9 items-center justify-center rounded-full border border-stone-200 text-stone-500 transition hover:border-rose-400 hover:text-rose-500 sm:flex"
+              className="hidden h-9 w-9 items-center justify-center rounded-full border border-stone-200 text-stone-500 transition hover:border-rose-400 hover:text-rose-600 sm:flex"
               aria-label="Scroll right"
             >
               <ChevronRight className="h-4 w-4" />
@@ -99,7 +99,7 @@ export function ProductGrid({
         <div className="mb-8 flex items-end justify-between">
           <div>
             {label && (
-              <p className="text-xs font-semibold uppercase tracking-widest text-rose-500">
+              <p className="text-xs font-semibold uppercase tracking-widest text-rose-600">
                 {label}
               </p>
             )}
@@ -110,7 +110,7 @@ export function ProductGrid({
           {viewAllHref && (
             <Link
               href={viewAllHref}
-              className="text-sm font-medium text-stone-500 hover:text-rose-500"
+              className="text-sm font-medium text-stone-500 hover:text-rose-600"
             >
               View All →
             </Link>

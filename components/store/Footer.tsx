@@ -21,7 +21,7 @@ export function Footer() {
             <ul className="mt-4 grid grid-cols-2 gap-x-4 gap-y-2.5 text-sm text-stone-500">
               {BRANDS.map((brand) => (
                 <li key={brand}>
-                  <Link href={`/shop?brand=${encodeURIComponent(brand)}`} className="hover:text-rose-500">
+                  <Link href={`/shop?brand=${encodeURIComponent(brand)}`} className="hover:text-rose-600">
                     {brand}
                   </Link>
                 </li>
@@ -32,10 +32,10 @@ export function Footer() {
           <div>
             <h2 className="text-sm font-semibold uppercase tracking-wider text-stone-900">Help</h2>
             <ul className="mt-4 space-y-2.5 text-sm text-stone-500">
-              <li><Link href="/shop" className="hover:text-rose-500">Shop fabrics</Link></li>
-              <li><Link href="/shop?category=bedsheet" className="hover:text-rose-500">Bedsheets</Link></li>
-              <li><Link href="/account" className="hover:text-rose-500">My Orders</Link></li>
-              <li><Link href="/login" className="hover:text-rose-500">Sign In</Link></li>
+              <li><Link href="/shop" className="hover:text-rose-600">Shop fabrics</Link></li>
+              <li><Link href="/shop?category=bedsheet" className="hover:text-rose-600">Bedsheets</Link></li>
+              <li><Link href="/account" className="hover:text-rose-600">My Orders</Link></li>
+              <li><Link href="/login" className="hover:text-rose-600">Sign In</Link></li>
             </ul>
           </div>
 
@@ -43,12 +43,12 @@ export function Footer() {
             <h2 className="text-sm font-semibold uppercase tracking-wider text-stone-900">Contact</h2>
             <ul className="mt-4 space-y-3 text-sm text-stone-500">
               <li>
-                <a href={`mailto:${STORE_EMAIL}`} className="flex items-center gap-2 hover:text-rose-500">
+                <a href={`mailto:${STORE_EMAIL}`} className="flex items-center gap-2 hover:text-rose-600">
                   <Mail className="h-4 w-4 shrink-0" />{STORE_EMAIL}
                 </a>
               </li>
               <li>
-                <a href={`tel:${STORE_PHONE.replace(/\s/g, "")}`} className="flex items-center gap-2 hover:text-rose-500">
+                <a href={`tel:${STORE_PHONE.replace(/\s/g, "")}`} className="flex items-center gap-2 hover:text-rose-600">
                   <Phone className="h-4 w-4 shrink-0" />{STORE_PHONE}
                 </a>
               </li>
@@ -57,7 +57,7 @@ export function Footer() {
                   href={buildWhatsAppUrl("Hi! I have a question.")}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center gap-2 hover:text-rose-500"
+                  className="flex items-center gap-2 hover:text-rose-600"
                 >
                   <MessageCircle className="h-4 w-4 shrink-0" />Chat on WhatsApp
                 </a>
@@ -67,7 +67,7 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="mt-12 border-t border-stone-100 pt-8 text-center text-xs text-stone-400">
+        <div className="mt-12 border-t border-stone-100 pt-8 text-center text-xs text-stone-500">
           &copy; {new Date().getFullYear()} Wear Floral. All rights reserved.
         </div>
       </div>

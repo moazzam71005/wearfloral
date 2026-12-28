@@ -18,7 +18,7 @@ export function LoadError() {
       </p>
       <div className="mt-6 flex flex-wrap justify-center gap-3">
         <Button
-          className="h-11 bg-rose-500 px-5 text-white hover:bg-rose-600"
+          className="h-11 bg-rose-600 px-5 text-white hover:bg-rose-700"
           onClick={() => void reload()}
         >
           Try again

@@ -66,14 +66,14 @@ export function ReviewsCarousel({ reviews }: ReviewsCarouselProps) {
             />
           </div>
         ) : (
-          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-rose-100 text-sm font-semibold text-rose-500">
+          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-rose-100 text-sm font-semibold text-rose-600">
             {review.customerName.charAt(0).toUpperCase()}
           </div>
         )}
         <div className="text-left">
           <p className="text-sm font-medium text-stone-900">{review.customerName}</p>
           {(review.productBrand || review.productName) && (
-            <p className="text-xs text-stone-400">
+            <p className="text-xs text-stone-500">
               {[review.productBrand, review.productName].filter(Boolean).join(" · ")}
               {productHref ? " · View product" : ""}
             </p>
@@ -93,7 +93,7 @@ export function ReviewsCarousel({ reviews }: ReviewsCarouselProps) {
       onBlur={() => setPaused(false)}
     >
       <div className="mx-auto max-w-3xl px-4 text-center sm:px-6">
-        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-rose-400">
+        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-rose-600">
           Customer Reviews
         </p>
         <div

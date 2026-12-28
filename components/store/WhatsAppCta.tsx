@@ -14,7 +14,7 @@ export function WhatsAppCta() {
           href={buildWhatsAppUrl("Hi! I'm looking for ")}
           target="_blank"
           rel="noopener noreferrer"
-          className="mt-8 inline-flex h-12 items-center rounded-xl bg-rose-500 px-7 text-sm font-semibold text-white transition hover:bg-rose-600"
+          className="mt-8 inline-flex h-12 items-center rounded-xl bg-rose-600 px-7 text-sm font-semibold text-white transition hover:bg-rose-700"
         >
           Message us on WhatsApp
         </a>

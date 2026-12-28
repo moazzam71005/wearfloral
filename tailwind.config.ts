@@ -44,6 +44,11 @@ const config: Config = {
         border: "var(--border)",
         input: "var(--input)",
         ring: "var(--ring)",
+        // WhatsApp green, darkened so white button text is readable (5:1).
+        whatsapp: {
+          DEFAULT: "#0f7b47",
+          dark: "#0b6238",
+        },
         chart: {
           "1": "var(--chart-1)",
           "2": "var(--chart-2)",
@@ -61,6 +66,9 @@ const config: Config = {
           border: "var(--sidebar-border)",
           ring: "var(--sidebar-ring)",
         },
+      },
+      ringWidth: {
+        3: "3px",
       },
       borderRadius: {
         lg: "var(--radius)",

@@ -77,7 +77,7 @@ export default function AccountPage() {
         <div className="mt-8 text-center py-12">
           <Package className="mx-auto h-12 w-12 text-stone-300" />
           <p className="mt-4 text-stone-500">No orders yet</p>
-          <Link href="/shop" className="mt-4 inline-block text-sm text-rose-500 hover:underline">
+          <Link href="/shop" className="mt-4 inline-block text-sm text-rose-600 hover:underline">
             Start Shopping
           </Link>
         </div>

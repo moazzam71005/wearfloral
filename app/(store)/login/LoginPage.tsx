@@ -59,15 +59,15 @@ export default function LoginPage() {
         <div>
           <Label htmlFor="email">Email</Label>
           <Input id="email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} className="mt-1" placeholder="you@email.com" />
-          {fieldErrors.email && <p className="mt-1 text-xs text-red-500">{fieldErrors.email}</p>}
+          {fieldErrors.email && <p className="mt-1 text-xs text-red-600">{fieldErrors.email}</p>}
         </div>
         <div>
           <Label htmlFor="password">Password</Label>
           <Input id="password" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} className="mt-1" />
-          {fieldErrors.password && <p className="mt-1 text-xs text-red-500">{fieldErrors.password}</p>}
+          {fieldErrors.password && <p className="mt-1 text-xs text-red-600">{fieldErrors.password}</p>}
         </div>
         {error && <p className="rounded-lg bg-red-50 px-4 py-2 text-sm text-red-600">{error}</p>}
-        <Button type="submit" disabled={loading} className="w-full bg-rose-500 hover:bg-rose-600 text-white">
+        <Button type="submit" disabled={loading} className="h-11 w-full bg-rose-600 hover:bg-rose-700 text-white">
           {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
           Sign In
         </Button>
@@ -75,7 +75,7 @@ export default function LoginPage() {
 
       <p className="mt-6 text-center text-sm text-stone-500">
         Don&apos;t have an account?{" "}
-        <Link href={`/signup?next=${encodeURIComponent(next)}`} className="font-medium text-rose-500 hover:underline">
+        <Link href={`/signup?next=${encodeURIComponent(next)}`} className="font-medium text-rose-600 hover:underline">
           Create one
         </Link>
       </p>

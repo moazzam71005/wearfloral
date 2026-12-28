@@ -31,7 +31,7 @@ export function SearchBar({ sticky = false }: SearchBarProps) {
     >
       <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 sm:px-6 lg:px-8">
         <form onSubmit={handleSubmit} className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400" />
+          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-500" />
           <Input
             type="search"
             placeholder="Search by name, brand, or product ID..."

@@ -8,7 +8,7 @@ export function PaymentInfo() {
       className="border-y border-stone-100 bg-white py-10 sm:py-12"
     >
       <div className="mx-auto max-w-3xl px-4 text-center sm:px-6">
-        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-rose-400">
+        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-rose-600">
           Payment
         </p>
         <h2 className="mt-3 font-heading text-2xl font-bold text-stone-900 sm:text-3xl">
@@ -34,7 +34,7 @@ export function PaymentInfo() {
         </div>
 
         <p className="mt-6 inline-flex items-center gap-2 text-sm text-stone-600">
-          <MessageCircle className="h-4 w-4 text-[#25D366]" />
+          <MessageCircle className="h-4 w-4 text-whatsapp" />
           We share account details on WhatsApp after you check out
         </p>
       </div>
