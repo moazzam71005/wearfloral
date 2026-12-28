@@ -54,6 +54,8 @@ interface DataContextValue {
     order: Omit<Order, "createdAt" | "updatedAt">,
     options?: { markSold?: boolean }
   ) => Promise<void>;
+  /** Ids from the list that have sold, or been removed, since the page loaded. */
+  findUnavailable: (productIds: string[]) => Promise<string[]>;
   fetchCustomerOrders: (customerId: string) => Promise<Order[]>;
   addReview: (data: ReviewInput, photoFile?: File | null) => Promise<void>;
   deleteReview: (id: string) => Promise<void>;
@@ -455,6 +457,16 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
     [refreshProducts, refreshOrders]
   );
 
+  const findUnavailable = useCallback(async (productIds: string[]) => {
+    const { data, error: err } = await supabase
+      .from("products")
+      .select("id, is_sold")
+      .in("id", productIds);
+    if (err) throw new Error(err.message);
+    const available = new Set((data ?? []).filter((p) => !p.is_sold).map((p) => p.id));
+    return productIds.filter((id) => !available.has(id));
+  }, []);
+
   const fetchCustomerOrders = useCallback(async (customerId: string) => {
     const { data, error: err } = await supabase
       .from("orders")
@@ -485,6 +497,7 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
       markProductSold,
       updateOrderStatus,
       placeOrder,
+      findUnavailable,
       fetchCustomerOrders,
       addReview,
       deleteReview,
@@ -508,6 +521,7 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
       markProductSold,
       updateOrderStatus,
       placeOrder,
+      findUnavailable,
       fetchCustomerOrders,
       addReview,
       deleteReview,

@@ -7,7 +7,7 @@ import { CheckCircle, Loader2, MessageCircle } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { useCustomerAuth } from "@/context/CustomerAuthContext";
 import { useData } from "@/context/DataContext";
-import { CHECKOUT_NOTE } from "@/lib/constants";
+import { CHECKOUT_NOTE, STORE_PHONE } from "@/lib/constants";
 import { formatCurrency } from "@/lib/format";
 import { calcShippingFee } from "@/lib/shipping";
 import type { Order, OrderItem } from "@/lib/types";
@@ -24,9 +24,17 @@ import {
   validatePhone,
 } from "@/lib/validation";
 
+const FIELDS = [
+  { id: "name", label: "Full Name", type: "text", autoComplete: "name", placeholder: undefined },
+  { id: "email", label: "Email", type: "email", autoComplete: "email", placeholder: undefined },
+  { id: "phone", label: "Phone", type: "tel", autoComplete: "tel", placeholder: "0300-1234567" },
+  { id: "address", label: "Address", type: "text", autoComplete: "street-address", placeholder: "House, street, area" },
+  { id: "city", label: "City", type: "text", autoComplete: "address-level2", placeholder: undefined },
+] as const;
+
 export default function CheckoutPage() {
-  const { items, subtotal, clearCart } = useCart();
-  const { placeOrder, allProducts } = useData();
+  const { items, isReady, subtotal, clearCart, removeItem } = useCart();
+  const { placeOrder, findUnavailable, allProducts } = useData();
   const { profile, user } = useCustomerAuth();
 
   const [placed, setPlaced] = useState(false);
@@ -34,6 +42,7 @@ export default function CheckoutPage() {
   const [whatsappUrl, setWhatsappUrl] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
+  const [soldIds, setSoldIds] = useState<string[]>([]);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [form, setForm] = useState({
     name: "",
@@ -71,20 +80,29 @@ export default function CheckoutPage() {
     if (addrErr) errors.address = addrErr;
     if (cityErr) errors.city = cityErr;
     setFieldErrors(errors);
-    if (Object.keys(errors).length > 0) return;
-
-    const soldInCart = items.filter((item) =>
-      allProducts.find((p) => p.id === item.productId)?.isSold
-    );
-    if (soldInCart.length > 0) {
-      setError("One or more items in your cart are no longer available.");
+    const firstInvalid = FIELDS.find(({ id }) => errors[id]);
+    if (firstInvalid) {
+      document.getElementById(firstInvalid.id)?.focus();
       return;
     }
 
     setSubmitting(true);
     setError("");
+    setSoldIds([]);
 
     try {
+      // Every piece is unique, so check the live stock and not the page's copy.
+      const unavailable = await findUnavailable(items.map((i) => i.productId));
+      if (unavailable.length > 0) {
+        const names = items
+          .filter((i) => unavailable.includes(i.productId))
+          .map((i) => i.name)
+          .join(", ");
+        setSoldIds(unavailable);
+        setError(`No longer available: ${names}. Remove from your cart to continue.`);
+        return;
+      }
+
       const id = `ORD-${Date.now()}`;
       const orderItems: OrderItem[] = items.map((item) => {
         const product = allProducts.find((p) => p.id === item.productId);
@@ -143,11 +161,16 @@ export default function CheckoutPage() {
       setPlaced(true);
       window.open(url, "_blank", "noopener,noreferrer");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to start WhatsApp order");
+      console.error("Checkout failed", err);
+      setError(
+        `We couldn't save your order. Your cart is safe. Please try again, or message us on ${STORE_PHONE}.`
+      );
     } finally {
       setSubmitting(false);
     }
   };
+
+  if (!isReady) return <div className="min-h-[50vh]" />;
 
   if (items.length === 0 && !placed) {
     return (
@@ -164,20 +187,21 @@ export default function CheckoutPage() {
     return (
       <div className="mx-auto max-w-lg px-4 py-20 text-center">
         <CheckCircle className="mx-auto h-16 w-16 text-green-500" />
-        <h1 className="mt-4 text-2xl font-bold">Order request saved</h1>
+        <h1 className="mt-4 text-2xl font-bold">One step left</h1>
         <p className="mt-2 text-stone-500">
-          Your order ID is{" "}
+          Your order request is saved. Order ID:{" "}
           <span className="font-semibold text-stone-900">{orderId}</span>
         </p>
         <p className="mt-3 text-sm text-stone-500">
-          Finish the chat on WhatsApp so we can confirm availability and payment.
+          Send us the message on WhatsApp so we can confirm availability and payment. If WhatsApp
+          did not open, tap the button below.
         </p>
         <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:justify-center">
           {whatsappUrl && (
             <Button className="gap-2 bg-[#25D366] text-white hover:bg-[#1ebe57]" asChild>
               <a href={whatsappUrl} target="_blank" rel="noopener noreferrer">
                 <MessageCircle className="h-4 w-4" />
-                Open WhatsApp again
+                Send order on WhatsApp
               </a>
             </Button>
           )}
@@ -194,32 +218,30 @@ export default function CheckoutPage() {
       <h1 className="text-3xl font-bold text-stone-900">Checkout</h1>
       <p className="mt-2 max-w-2xl text-sm text-stone-500">{CHECKOUT_NOTE}</p>
 
-      <form onSubmit={handleSubmit} className="mt-8 grid gap-8 lg:grid-cols-2">
+      <form onSubmit={handleSubmit} noValidate className="mt-8 grid gap-8 lg:grid-cols-2">
         <div className="space-y-6">
           <div>
             <h2 className="text-lg font-semibold">Your details</h2>
             <div className="mt-4 space-y-4">
-              {[
-                { id: "name", label: "Full Name", type: "text" },
-                { id: "email", label: "Email", type: "email" },
-                { id: "phone", label: "Phone", type: "tel" },
-                { id: "address", label: "Address", type: "text" },
-                { id: "city", label: "City", type: "text" },
-              ].map(({ id, label, type }) => (
+              {FIELDS.map(({ id, label, type, autoComplete, placeholder }) => (
                 <div key={id}>
                   <Label htmlFor={id}>{label}</Label>
                   <Input
                     id={id}
                     type={type}
-                    required
-                    value={form[id as keyof typeof form]}
+                    autoComplete={autoComplete}
+                    placeholder={placeholder}
+                    aria-required="true"
+                    aria-invalid={fieldErrors[id] ? true : undefined}
+                    aria-describedby={fieldErrors[id] ? `${id}-error` : undefined}
+                    value={form[id]}
                     onChange={(e) =>
                       setForm({ ...form, [id]: e.target.value })
                     }
-                    className="mt-1"
+                    className="mt-1 h-11"
                   />
                   {fieldErrors[id] && (
-                    <p className="mt-1 text-xs text-red-500">{fieldErrors[id]}</p>
+                    <p id={`${id}-error`} className="mt-1 text-xs text-red-600">{fieldErrors[id]}</p>
                   )}
                 </div>
               ))}
@@ -280,9 +302,22 @@ export default function CheckoutPage() {
           </div>
 
           {error && (
-            <p className="mt-4 rounded-lg bg-red-50 px-4 py-2 text-sm text-red-600">
-              {error}
-            </p>
+            <div role="alert" className="mt-4 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">
+              <p>{error}</p>
+              {soldIds.length > 0 && (
+                <button
+                  type="button"
+                  className="mt-2 font-semibold underline underline-offset-2"
+                  onClick={() => {
+                    soldIds.forEach(removeItem);
+                    setSoldIds([]);
+                    setError("");
+                  }}
+                >
+                  Remove unavailable pieces
+                </button>
+              )}
+            </div>
           )}
 
           <Button

@@ -12,6 +12,8 @@ import type { CartItem } from "@/lib/types";
 
 interface CartContextValue {
   items: CartItem[];
+  /** False until the saved cart has been read, so pages do not flash an empty cart. */
+  isReady: boolean;
   itemCount: number;
   subtotal: number;
   addItem: (item: CartItem) => void;
@@ -74,6 +76,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const value = useMemo(
     () => ({
       items,
+      isReady: hydrated,
       itemCount,
       subtotal,
       addItem,
@@ -84,7 +87,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       closeCart: () => setIsOpen(false),
       hasItem,
     }),
-    [items, itemCount, subtotal, addItem, removeItem, clearCart, isOpen, hasItem]
+    [hydrated, items, itemCount, subtotal, addItem, removeItem, clearCart, isOpen, hasItem]
   );
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;

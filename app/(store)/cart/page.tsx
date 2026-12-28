@@ -10,10 +10,12 @@ import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 
 export default function CartPage() {
-  const { items, subtotal, removeItem, clearCart } = useCart();
+  const { items, isReady, subtotal, removeItem, clearCart } = useCart();
 
   const shipping = calcShippingFee(items.length);
   const total = subtotal + (items.length > 0 ? shipping : 0);
+
+  if (!isReady) return <div className="min-h-[50vh]" />;
 
   if (items.length === 0) {
     return (

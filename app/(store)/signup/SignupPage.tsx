@@ -166,19 +166,20 @@ export default function SignupPage() {
 
       <form onSubmit={handleSubmit} className="mt-8 space-y-4">
         {[
-          { id: "name", label: "Full Name", type: "text" },
-          { id: "email", label: "Email", type: "email" },
-          { id: "phone", label: "Phone (03XX-XXXXXXX)", type: "tel" },
-          { id: "password", label: "Password", type: "password" },
-          { id: "confirmPassword", label: "Confirm Password", type: "password" },
-          { id: "address", label: "Delivery Address", type: "text" },
-          { id: "city", label: "City", type: "text" },
-        ].map(({ id, label, type }) => (
+          { id: "name", label: "Full Name", type: "text", autoComplete: "name" },
+          { id: "email", label: "Email", type: "email", autoComplete: "email" },
+          { id: "phone", label: "Phone (03XX-XXXXXXX)", type: "tel", autoComplete: "tel" },
+          { id: "password", label: "Password", type: "password", autoComplete: "new-password" },
+          { id: "confirmPassword", label: "Confirm Password", type: "password", autoComplete: "new-password" },
+          { id: "address", label: "Delivery Address", type: "text", autoComplete: "street-address" },
+          { id: "city", label: "City", type: "text", autoComplete: "address-level2" },
+        ].map(({ id, label, type, autoComplete }) => (
           <div key={id}>
             <Label htmlFor={id}>{label}</Label>
             <Input
               id={id}
               type={type}
+              autoComplete={autoComplete}
               value={form[id as keyof typeof form]}
               onChange={(e) => update(id, e.target.value)}
               className="mt-1"
