@@ -8,8 +8,8 @@ import { BrandCards } from "@/components/store/BrandCards";
 import { ProductRow } from "@/components/store/ProductRow";
 import { BedsheetHighlights } from "@/components/store/BedsheetHighlights";
 import { LoadError } from "@/components/store/LoadError";
-import { Newsletter } from "@/components/store/Newsletter";
 import { ProductRowSkeleton } from "@/components/store/ProductSkeleton";
+import { WhatsAppCta } from "@/components/store/WhatsAppCta";
 import { BRANDS } from "@/lib/constants";
 
 export default function HomePage() {
@@ -58,7 +58,7 @@ export default function HomePage() {
           <p className="mt-2 text-sm">Check back for unstitched fabrics and King size bedsheets.</p>
         </div>
       )}
-      <Newsletter />
+      <WhatsAppCta />
     </>
   );
 }
