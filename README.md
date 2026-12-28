@@ -1,51 +1,50 @@
 # Wear Floral
 
-Elegant desi women's clothing e-commerce storefront with a full admin dashboard.
+Online shop for unstitched fabrics and King size bedsheets from Pakistani brands, with an admin dashboard. Customers order through WhatsApp and pay by EasyPaisa, JazzCash or bank transfer.
+
+Live site: https://wearfloral.vercel.app
 
 ## Features
 
-### Customer Storefront
-- Landing page with hero, categories, new arrivals, best sellers, newsletter
-- Shop with filters (category, price, size, color, brand) and sorting
-- Product detail pages with image gallery, size/color picker, add to cart
-- Cart drawer and dedicated cart/checkout pages
-- Fully responsive mobile-first design with white/rose theme
+**Shop**
+- Home page with brand collections, bedsheets and customer reviews
+- Filters by category, brand and price, plus search and sorting
+- Product pages with several photos and a WhatsApp enquiry link
+- Guest checkout: the order is saved, then opens in WhatsApp with the details filled in
+- Optional customer accounts with order history
 
-### Admin Dashboard (`/admin`)
-- Password-protected owner panel (demo password: `wearfloral2024`)
-- Overview: revenue stats, recent orders, sparkline chart
-- Products: add, edit, delete inventory
-- Orders: filter by status, view details, update status
-- Inventory: stock levels with low-stock alerts
-- Revenue: charts by day/week/month and by category
+**Admin (`/admin`)**
+- Products and bedsheets, with photo upload and mark as sold
+- Orders with status updates. Moving an order to Processing marks its pieces as sold
+- Reviews, customers, inventory and revenue charts
 
-## Tech Stack
+## Tech stack
 
-- **Next.js 14** (App Router)
-- **Tailwind CSS** + **shadcn/ui**
-- **Lucide React** icons
-- **Recharts** for admin analytics
-- **Mock data** in `lib/mock-data.ts` (ready for Supabase swap)
+Next.js 14 (App Router), Tailwind CSS, shadcn/ui, Recharts and Supabase (database, auth, image storage).
 
-## Getting Started
+## Run it locally
+
+1. Set up a Supabase project by following [supabase/SETUP.md](supabase/SETUP.md).
+2. Copy `.env.local.example` to `.env.local` and fill in your Supabase values.
+3. Install and start:
 
 ```bash
 npm install
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) for the store.
-Open [http://localhost:3000/admin](http://localhost:3000/admin) for the dashboard.
+The shop runs at http://localhost:3000 and the admin at http://localhost:3000/admin.
 
-## Deploy to Vercel
+## Checks
 
-1. Push this repo to [GitHub](https://github.com/moazzam71005/wearfloral)
-2. Import the repo on [Vercel](https://vercel.com)
-3. Deploy (no env vars needed for mock data)
+```bash
+npm test        # unit tests: filters, pricing, orders, validation, redirects
+npm run lint
+npm run build
+```
 
-## Future: Supabase Integration
+## Deploy
 
-Replace data calls in `lib/mock-data.ts` with Supabase client queries. Suggested tables:
-- `products`, `orders`, `order_items`, `inventory`, `users`
+Import the repo on [Vercel](https://vercel.com) and add the variables from `.env.local.example` to the project settings.
 
-Supabase free tier works well for this project alongside Vercel's free hosting.
+If the live site shows "We couldn't load our pieces", check that the Supabase project is running. Free projects are paused after a period without activity.
