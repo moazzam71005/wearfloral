@@ -14,9 +14,11 @@ export function ReviewsCarousel({ reviews }: ReviewsCarouselProps) {
   const published = reviews.filter((r) => r.isPublished);
   const [index, setIndex] = useState(0);
   const [fade, setFade] = useState(true);
+  const [paused, setPaused] = useState(false);
 
   useEffect(() => {
-    if (published.length <= 1) return;
+    if (published.length <= 1 || paused) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const id = window.setInterval(() => {
       setFade(false);
       window.setTimeout(() => {
@@ -25,7 +27,7 @@ export function ReviewsCarousel({ reviews }: ReviewsCarouselProps) {
       }, 280);
     }, 5200);
     return () => window.clearInterval(id);
-  }, [published.length]);
+  }, [published.length, paused]);
 
   if (published.length === 0) return null;
 
@@ -34,7 +36,11 @@ export function ReviewsCarousel({ reviews }: ReviewsCarouselProps) {
 
   const body = (
     <>
-      <div className="mb-4 flex justify-center gap-1">
+      <div
+        className="mb-4 flex justify-center gap-1"
+        role="img"
+        aria-label={`${review.rating} out of 5 stars`}
+      >
         {Array.from({ length: 5 }, (_, i) => (
           <Star
             key={i}
@@ -78,7 +84,14 @@ export function ReviewsCarousel({ reviews }: ReviewsCarouselProps) {
   );
 
   return (
-    <section className="border-y border-stone-100 bg-stone-50/60 py-12 sm:py-14">
+    <section
+      className="border-y border-stone-100 bg-stone-50/60 py-12 sm:py-14"
+      aria-label="Customer reviews"
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+      onFocus={() => setPaused(true)}
+      onBlur={() => setPaused(false)}
+    >
       <div className="mx-auto max-w-3xl px-4 text-center sm:px-6">
         <p className="text-xs font-semibold uppercase tracking-[0.2em] text-rose-400">
           Customer Reviews
@@ -101,7 +114,7 @@ export function ReviewsCarousel({ reviews }: ReviewsCarouselProps) {
           )}
         </div>
         {published.length > 1 && (
-          <div className="mt-8 flex justify-center gap-1.5">
+          <div className="mt-6 flex justify-center">
             {published.map((r, i) => (
               <button
                 key={r.id}
@@ -114,10 +127,15 @@ export function ReviewsCarousel({ reviews }: ReviewsCarouselProps) {
                     setFade(true);
                   }, 200);
                 }}
-                className={`h-1.5 rounded-full transition-all ${
-                  i === index ? "w-5 bg-rose-400" : "w-1.5 bg-stone-300 hover:bg-stone-400"
-                }`}
-              />
+                aria-current={i === index ? "true" : undefined}
+                className="group p-2.5"
+              >
+                <span
+                  className={`block h-1.5 rounded-full transition-all ${
+                    i === index ? "w-5 bg-rose-400" : "w-1.5 bg-stone-300 group-hover:bg-stone-500"
+                  }`}
+                />
+              </button>
             ))}
           </div>
         )}
