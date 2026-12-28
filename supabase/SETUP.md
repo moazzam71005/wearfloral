@@ -14,6 +14,7 @@
 5. **SQL Editor** → New query → paste `supabase/migrations/005_reviews.sql` → Run
 6. **SQL Editor** → New query → paste `supabase/migrations/006_fix_guest_order_items.sql` → Run
 7. **SQL Editor** → New query → paste `supabase/migrations/007_bedsheets.sql` → Run
+8. Create the admin user (step 3 below), then paste `supabase/migrations/008_secure_admin_role.sql` → Run
 
 > Migration 002 drops and recreates tables with the new unstitched-fabric schema.
 > Migration 003 adds multiple product images + thumbnail selection support.
@@ -21,16 +22,17 @@
 > Migration 005 adds customer reviews (admin-entered) shown on the homepage.
 > Migration 006 fixes guest checkout RLS so customers can save order line items.
 > Migration 007 adds a product category for King size bedsheets.
+> Migration 008 stops customers from giving themselves admin rights.
 
 ## 3. Add Admin User
 
 1. **Authentication → Users → Add user**
 2. Email: `saleswearfloral@gmail.com` + strong password
-3. Edit user → **User Metadata**:
+3. Run `supabase/migrations/008_secure_admin_role.sql`. It sets `app_metadata.role = "admin"` for that email.
+   Change the email at the top of the file first if you use a different one.
+4. Sign out of `/admin` and sign in again so the new role is picked up.
 
-```json
-{ "is_admin": true }
-```
+> Do not use `user_metadata` for admin rights. Any signed-in customer can edit their own `user_metadata`.
 
 ## 4. Configure Environment
 

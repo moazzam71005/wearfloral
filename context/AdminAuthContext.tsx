@@ -23,8 +23,9 @@ interface AdminAuthContextValue {
 const AdminAuthContext = createContext<AdminAuthContextValue | null>(null);
 
 function isAdminUser(user: User): boolean {
-  // Check user_metadata.is_admin (set from Supabase Auth dashboard)
-  // OR app_metadata.role === "admin" (set via service-role key / SQL)
+  // Only decides which screens to show. Data access is enforced by RLS, which
+  // trusts app_metadata.role alone (migration 008). The user_metadata check stays
+  // so the owner can still sign in before that migration has been run.
   return (
     user.user_metadata?.is_admin === true ||
     user.app_metadata?.role === "admin"
