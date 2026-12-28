@@ -2,9 +2,11 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { SlidersHorizontal, Loader2 } from "lucide-react";
+import { SlidersHorizontal } from "lucide-react";
 import { useData } from "@/context/DataContext";
 import { ProductCard } from "@/components/store/ProductCard";
+import { LoadError } from "@/components/store/LoadError";
+import { ProductGridSkeleton } from "@/components/store/ProductSkeleton";
 import { FilterSidebar } from "@/components/store/FilterSidebar";
 import { BedsheetHighlights } from "@/components/store/BedsheetHighlights";
 import { defaultFilters, filterProducts } from "@/lib/filters";
@@ -32,7 +34,7 @@ const SORT_LABELS: Record<SortOption, string> = {
 };
 
 export default function ShopPage() {
-  const { products, isLoading } = useData();
+  const { products, isLoading, error } = useData();
   const searchParams = useSearchParams();
   const [filters, setFilters] = useState<ProductFilters>(defaultFilters);
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
@@ -95,13 +97,7 @@ export default function ShopPage() {
     setPage(1);
   }, []);
 
-  if (isLoading) {
-    return (
-      <div className="flex min-h-[50vh] items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-rose-400" />
-      </div>
-    );
-  }
+  if (error) return <LoadError />;
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
@@ -109,9 +105,15 @@ export default function ShopPage() {
         <h1 className="text-3xl font-bold text-stone-900">
           {filters.category === "bedsheet" ? "Shop Bedsheets" : "Shop"}
         </h1>
-        <p className="mt-1 text-stone-500">
-          {availableCount} piece{availableCount !== 1 ? "s" : ""} available
-          {filters.search && <> for &ldquo;{filters.search}&rdquo;</>}
+        <p className="mt-1 text-stone-500" aria-live="polite">
+          {isLoading ? (
+            "Loading pieces…"
+          ) : (
+            <>
+              {availableCount} piece{availableCount !== 1 ? "s" : ""} available
+              {filters.search && <> for &ldquo;{filters.search}&rdquo;</>}
+            </>
+          )}
         </p>
         {filters.category === "bedsheet" && (
           <BedsheetHighlights className="mt-4" />
@@ -147,7 +149,9 @@ export default function ShopPage() {
             </Select>
           </div>
 
-          {filteredProducts.length === 0 ? (
+          {isLoading ? (
+            <ProductGridSkeleton />
+          ) : filteredProducts.length === 0 ? (
             <div className="py-20 text-center">
               <p className="text-stone-500">No products match your filters.</p>
               <Button variant="outline" className="mt-4" onClick={() => updateFilters(defaultFilters)}>

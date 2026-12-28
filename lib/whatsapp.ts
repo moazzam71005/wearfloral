@@ -51,7 +51,10 @@ export function buildWhatsAppOrderMessage(details: WhatsAppOrderDetails): string
   ].join("\n");
 }
 
+export function buildWhatsAppUrl(message: string): string {
+  return `https://wa.me/${getWhatsAppDigits()}?text=${encodeURIComponent(message)}`;
+}
+
 export function buildWhatsAppOrderUrl(details: WhatsAppOrderDetails): string {
-  const text = encodeURIComponent(buildWhatsAppOrderMessage(details));
-  return `https://wa.me/${getWhatsAppDigits()}?text=${text}`;
+  return buildWhatsAppUrl(buildWhatsAppOrderMessage(details));
 }

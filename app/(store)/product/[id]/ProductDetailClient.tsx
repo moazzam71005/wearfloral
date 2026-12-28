@@ -12,6 +12,7 @@ import { formatCurrency } from "@/lib/format";
 import { calcDiscountPercent, getStorefrontPrice } from "@/lib/types";
 import { ProductCard } from "@/components/store/ProductCard";
 import { BedsheetHighlights } from "@/components/store/BedsheetHighlights";
+import { LoadError } from "@/components/store/LoadError";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 
@@ -20,7 +21,7 @@ export default function ProductDetailClient({
 }: {
   params: { id: string };
 }) {
-  const { products, allProducts, reviews, isLoading } = useData();
+  const { products, allProducts, reviews, isLoading, error } = useData();
   const { addItem, hasItem } = useCart();
   const product = allProducts.find((p) => p.id === params.id);
   const [selectedImage, setSelectedImage] = useState(0);
@@ -33,6 +34,7 @@ export default function ProductDetailClient({
     );
   }
 
+  if (!product && error) return <LoadError />;
   if (!product) notFound();
 
   const discount = calcDiscountPercent(product.displayPrice, product.discountPrice);

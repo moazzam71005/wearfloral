@@ -36,6 +36,7 @@ interface DataContextValue {
   reviews: Review[];
   isLoading: boolean;
   error: string | null;
+  reload: () => Promise<void>;
   refreshProducts: () => Promise<void>;
   refreshOrders: () => Promise<void>;
   refreshCustomers: () => Promise<void>;
@@ -219,25 +220,23 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
     );
   }, []);
 
-  useEffect(() => {
-    async function load() {
-      try {
-        setIsLoading(true);
-        setError(null);
-        await Promise.all([
-          refreshProducts(),
-          refreshReviews().catch(() => {
-            /* reviews table may not exist until migration 005 */
-          }),
-        ]);
-      } catch (e) {
-        setError(e instanceof Error ? e.message : "Failed to load data");
-      } finally {
-        setIsLoading(false);
-      }
+  const reload = useCallback(async () => {
+    setIsLoading(true);
+    setError(null);
+    // Reviews are optional, so they never hold up or break the shop.
+    refreshReviews().catch(() => {});
+    try {
+      await refreshProducts();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Failed to load data");
+    } finally {
+      setIsLoading(false);
     }
-    load();
   }, [refreshProducts, refreshReviews]);
+
+  useEffect(() => {
+    void reload();
+  }, [reload]);
 
   const addReview = useCallback(
     async (data: ReviewInput, photoFile?: File | null) => {
@@ -475,6 +474,7 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
       reviews,
       isLoading,
       error,
+      reload,
       refreshProducts,
       refreshOrders,
       refreshCustomers,
@@ -497,6 +497,7 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
       reviews,
       isLoading,
       error,
+      reload,
       refreshProducts,
       refreshOrders,
       refreshCustomers,
