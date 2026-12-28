@@ -1,5 +1,5 @@
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const PK_PHONE_REGEX = /^03\d{2}[-\s]?\d{7}$/;
+const PK_PHONE_REGEX = /^(?:\+92|0092|92|0)3\d{9}$/;
 
 export function validateEmail(email: string): string | null {
   if (!email.trim()) return "Email is required";
@@ -30,7 +30,7 @@ export function validateName(name: string): string | null {
 
 export function validatePhone(phone: string): string | null {
   if (!phone.trim()) return "Phone number is required";
-  const normalized = phone.replace(/\s/g, "");
+  const normalized = phone.replace(/[\s()-]/g, "");
   if (!PK_PHONE_REGEX.test(normalized)) {
     return "Enter a valid Pakistani number (e.g. 0300-1234567)";
   }
