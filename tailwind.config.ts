@@ -1,4 +1,5 @@
 import type { Config } from "tailwindcss";
+import plugin from "tailwindcss/plugin";
 
 const config: Config = {
   darkMode: ["class"],
@@ -72,7 +73,10 @@ const config: Config = {
       },
     },
   },
-  plugins: [],
+  plugins: [
+    // Devices with a real pointer. Touch screens have no hover to reveal things with.
+    plugin(({ addVariant }) => addVariant("can-hover", "@media (hover: hover)")),
+  ],
 };
 
 export default config;

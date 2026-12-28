@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { ShoppingBag } from "lucide-react";
+import { Check, ShoppingBag } from "lucide-react";
 import type { Product } from "@/lib/types";
 import { calcDiscountPercent, getStorefrontPrice } from "@/lib/types";
 import { formatCurrency } from "@/lib/format";
@@ -20,8 +20,7 @@ export function ProductCard({ product, priority }: ProductCardProps) {
   const soldOut = product.isSold;
   const storefrontPrice = getStorefrontPrice(product);
 
-  const handleQuickAdd = (e: React.MouseEvent) => {
-    e.preventDefault();
+  const handleQuickAdd = () => {
     if (inCart || soldOut) return;
     addItem({
       productId: product.id,
@@ -33,11 +32,11 @@ export function ProductCard({ product, priority }: ProductCardProps) {
   };
 
   return (
-    <Link href={`/product/${product.id}`} className="group block">
+    <div className="group relative">
       <div className={`relative aspect-[3/4] overflow-hidden rounded-2xl bg-stone-100 ${soldOut ? "opacity-90" : ""}`}>
         <Image
           src={product.imageUrl || "/placeholder-product.svg"}
-          alt={product.name}
+          alt=""
           fill
           className={`object-cover transition-transform duration-500 ${soldOut ? "" : "group-hover:scale-105"}`}
           sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
@@ -58,16 +57,18 @@ export function ProductCard({ product, priority }: ProductCardProps) {
           </span>
         )}
 
-        <div className={`absolute inset-x-0 bottom-0 transition-transform duration-300 ${soldOut ? "hidden" : "translate-y-full group-hover:translate-y-0"}`}>
+        {!soldOut && (
           <button
+            type="button"
             onClick={handleQuickAdd}
-            disabled={inCart || soldOut}
-            className="flex w-full items-center justify-center gap-2 bg-stone-900/90 py-3.5 text-sm font-semibold text-white backdrop-blur-sm hover:bg-rose-600 transition-colors disabled:bg-stone-600"
+            disabled={inCart}
+            aria-label={inCart ? `${product.name} is in your cart` : `Add ${product.name} to cart`}
+            className="absolute bottom-2.5 right-2.5 z-10 flex h-11 w-11 items-center justify-center gap-2 rounded-full bg-stone-900 text-sm font-semibold text-white transition duration-300 disabled:bg-stone-600 can-hover:inset-x-0 can-hover:bottom-0 can-hover:h-12 can-hover:w-full can-hover:translate-y-full can-hover:rounded-none can-hover:hover:bg-rose-600 can-hover:focus-visible:translate-y-0 can-hover:group-hover:translate-y-0 can-hover:disabled:hover:bg-stone-600"
           >
-            <ShoppingBag className="h-4 w-4" />
-            {inCart ? "In Cart" : "Add to Cart"}
+            {inCart ? <Check className="h-4 w-4" /> : <ShoppingBag className="h-4 w-4" />}
+            <span className="hidden can-hover:inline">{inCart ? "In Cart" : "Add to Cart"}</span>
           </button>
-        </div>
+        )}
       </div>
 
       <div className="mt-3 space-y-1 px-1">
@@ -75,7 +76,10 @@ export function ProductCard({ product, priority }: ProductCardProps) {
           {product.brand}
         </p>
         <h3 className="line-clamp-2 text-sm font-medium text-stone-900 group-hover:text-rose-500 transition-colors">
-          {product.name}
+          {/* The stretched link makes the whole card clickable without nesting the button in it. */}
+          <Link href={`/product/${product.id}`} className="after:absolute after:inset-0 after:rounded-2xl">
+            {product.name}
+          </Link>
         </h3>
         <p className="text-xs text-stone-500">{product.volume}</p>
         <div className="flex items-center gap-2 pt-0.5">
@@ -89,6 +93,6 @@ export function ProductCard({ product, priority }: ProductCardProps) {
           )}
         </div>
       </div>
-    </Link>
+    </div>
   );
 }
