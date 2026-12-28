@@ -8,6 +8,8 @@ import { ShoppingBag, Loader2, Star } from "lucide-react";
 import { useData } from "@/context/DataContext";
 import { useCart } from "@/context/CartContext";
 import { getRelatedProducts } from "@/lib/filters";
+import { PAYMENT_METHODS_LABEL, SHIPPING_FEE } from "@/lib/constants";
+import { buildWhatsAppUrl } from "@/lib/whatsapp";
 import { formatCurrency } from "@/lib/format";
 import { calcDiscountPercent, getStorefrontPrice } from "@/lib/types";
 import { ProductCard } from "@/components/store/ProductCard";
@@ -22,7 +24,7 @@ export default function ProductDetailClient({
   params: { id: string };
 }) {
   const { products, allProducts, reviews, isLoading, error } = useData();
-  const { addItem, hasItem } = useCart();
+  const { addItem, hasItem, openCart } = useCart();
   const product = allProducts.find((p) => p.id === params.id);
   const [selectedImage, setSelectedImage] = useState(0);
 
@@ -42,6 +44,9 @@ export default function ProductDetailClient({
   const inCart = hasItem(product.id);
   const soldOut = product.isSold;
   const storefrontPrice = getStorefrontPrice(product);
+  const enquiry = soldOut
+    ? `Hi! ${product.name} (${product.productCode}) is sold out. Do you have something similar?`
+    : `Hi! I have a question about ${product.name} (${product.productCode}).`;
   const productReviews = reviews.filter(
     (r) => r.isPublished && r.productId === product.id
   );
@@ -101,9 +106,10 @@ export default function ProductDetailClient({
                   className={`relative h-16 w-14 shrink-0 overflow-hidden rounded-md border-2 ${
                     selectedImage === index ? "border-rose-500" : "border-stone-200"
                   }`}
+                  aria-pressed={selectedImage === index}
                   aria-label={`View image ${index + 1}`}
                 >
-                  <Image src={img} alt={`${product.name} ${index + 1}`} fill className="object-cover" />
+                  <Image src={img} alt="" fill className="object-cover" />
                 </button>
               ))}
             </div>
@@ -142,17 +148,26 @@ export default function ProductDetailClient({
             </div>
           )}
 
-          <div className="mt-8">
+          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
             <Button
-              size="lg"
-              className="w-full gap-2 bg-rose-500 text-white hover:bg-rose-600 sm:w-auto"
-              onClick={handleAddToCart}
-              disabled={soldOut || inCart}
+              className="h-12 gap-2 bg-rose-500 px-6 text-white hover:bg-rose-600"
+              onClick={inCart ? openCart : handleAddToCart}
+              disabled={soldOut}
             >
               <ShoppingBag className="h-5 w-5" />
-              {soldOut ? "Sold Out" : inCart ? "In Cart" : "Add to Cart"}
+              {soldOut ? "Sold Out" : inCart ? "In your cart. View cart" : "Add to Cart"}
+            </Button>
+            <Button variant="outline" className="h-12 px-6" asChild>
+              <a href={buildWhatsAppUrl(enquiry)} target="_blank" rel="noopener noreferrer">
+                {soldOut ? "Ask for something similar" : "Ask about this piece"}
+              </a>
             </Button>
           </div>
+          {!soldOut && (
+            <p className="mt-4 text-sm text-stone-600">
+              Delivery across Pakistan: {formatCurrency(SHIPPING_FEE)} per order. {PAYMENT_METHODS_LABEL}.
+            </p>
+          )}
         </div>
       </div>
 
