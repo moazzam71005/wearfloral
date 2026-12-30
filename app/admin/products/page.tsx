@@ -26,11 +26,19 @@ export default function AdminProductsPage() {
   const [search, setSearch] = useState("");
   const [modalOpen, setModalOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
+  // Changes on every open, so the form never keeps the last piece's values.
+  const [formKey, setFormKey] = useState(0);
   const [markingSoldId, setMarkingSoldId] = useState<string | null>(null);
 
   useEffect(() => {
     refreshProducts();
   }, [refreshProducts]);
+
+  const openForm = (product: Product | null) => {
+    setEditingProduct(product);
+    setFormKey((key) => key + 1);
+    setModalOpen(true);
+  };
 
   const filtered = sortProductsForDisplay(
     allProducts.filter(
@@ -53,7 +61,7 @@ export default function AdminProductsPage() {
             className="pl-10"
           />
         </div>
-        <Button onClick={() => { setEditingProduct(null); setModalOpen(true); }} className="bg-rose-500 hover:bg-rose-600 text-white gap-2">
+        <Button onClick={() => openForm(null)} className="bg-rose-500 hover:bg-rose-600 text-white gap-2">
           <Plus className="h-4 w-4" /> Add Product
         </Button>
       </div>
@@ -124,7 +132,7 @@ export default function AdminProductsPage() {
                   </TableCell>
                   <TableCell className="text-right">
                     <div className="flex justify-end gap-1">
-                      <Button variant="ghost" size="icon" onClick={() => { setEditingProduct(product); setModalOpen(true); }}>
+                      <Button variant="ghost" size="icon" onClick={() => openForm(product)}>
                         <Pencil className="h-4 w-4" />
                       </Button>
                       {!product.isSold && (
@@ -175,7 +183,7 @@ export default function AdminProductsPage() {
       </div>
 
       <ProductFormModal
-        key={editingProduct?.id || "new"}
+        key={formKey}
         open={modalOpen}
         onClose={() => setModalOpen(false)}
         onSave={addProduct}
