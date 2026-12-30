@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { buildRevenueByDate, getDashboardStats } from "@/lib/admin-stats";
-import { getOfflineSoldProducts, getProductIdsToRelist } from "@/lib/products";
+import {
+  getOfflineSoldProducts,
+  getProductIdsToRelist,
+  getStockChanges,
+} from "@/lib/products";
 import { makeOrder, makeProduct } from "./factories";
 
 describe("getProductIdsToRelist", () => {
@@ -15,6 +19,28 @@ describe("getProductIdsToRelist", () => {
     const alsoConfirmed = makeOrder("C", "Processing", ["p1", "p2"]);
     expect(getProductIdsToRelist(unpaid, [paid, unpaid])).toEqual([]);
     expect(getProductIdsToRelist(alsoConfirmed, [paid, alsoConfirmed])).toEqual(["p2"]);
+  });
+});
+
+describe("getStockChanges", () => {
+  it.each(["Processing", "Shipped", "Delivered"] as const)("marks pieces sold on %s", (status) => {
+    const order = makeOrder("A", "Pending", ["p1", "p2"]);
+    expect(getStockChanges(order, status, [order])).toEqual({ markSold: ["p1", "p2"], relist: [] });
+  });
+
+  it.each(["Pending", "Cancelled"] as const)("frees pieces when a paid order goes to %s", (status) => {
+    const order = makeOrder("A", "Processing", ["p1"]);
+    expect(getStockChanges(order, status, [order])).toEqual({ markSold: [], relist: ["p1"] });
+  });
+
+  it("changes nothing when an unpaid order is cancelled", () => {
+    const order = makeOrder("A", "Pending", ["p1"]);
+    expect(getStockChanges(order, "Cancelled", [order])).toEqual({ markSold: [], relist: [] });
+  });
+
+  it("skips pieces that were deleted from the shop", () => {
+    const order = makeOrder("A", "Pending", ["", "p2"]);
+    expect(getStockChanges(order, "Processing", [order]).markSold).toEqual(["p2"]);
   });
 });
 

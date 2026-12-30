@@ -12,7 +12,7 @@ export function soldLast(a: Product, b: Product): number {
 }
 
 /**
- * Pieces to put back on the shop when an order is cancelled.
+ * Pieces to put back on the shop when an order stops being confirmed.
  * A pending order never took its pieces off the shop, and another confirmed
  * order may have bought the same piece, so neither case should relist it.
  */
@@ -26,6 +26,22 @@ export function getProductIdsToRelist(order: Order, orders: Order[]): string[] {
   return order.items
     .map((item) => item.productId)
     .filter((id) => Boolean(id) && !takenElsewhere.has(id));
+}
+
+/**
+ * Stock changes that go with moving an order to a new status. Leaving a paid
+ * status, whether to Cancelled or back to Pending, frees the pieces again.
+ */
+export function getStockChanges(
+  order: Order,
+  nextStatus: OrderStatus,
+  orders: Order[]
+): { markSold: string[]; relist: string[] } {
+  if (CONFIRMED_STATUSES.includes(nextStatus)) {
+    // Pieces deleted from the shop have no product id left on the order.
+    return { markSold: order.items.map((item) => item.productId).filter(Boolean), relist: [] };
+  }
+  return { markSold: [], relist: getProductIdsToRelist(order, orders) };
 }
 
 /** Available items first, sold items at the end (newest first within each group). */

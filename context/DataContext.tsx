@@ -12,8 +12,7 @@ import { supabase } from "@/lib/supabase";
 import { mapDbProduct, productToDb } from "@/lib/db-mappers";
 import { PRODUCT_IMAGE_BUCKET, REVIEW_IMAGE_BUCKET } from "@/lib/constants";
 import {
-  CONFIRMED_STATUSES,
-  getProductIdsToRelist,
+  getStockChanges,
   sortProductsForDisplay,
 } from "@/lib/products";
 import { getReviewImageUrl } from "@/lib/supabase";
@@ -371,28 +370,27 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
   const updateOrderStatus = useCallback(
     async (id: string, status: OrderStatus) => {
       const existing = orders.find((o) => o.id === id);
+      const { markSold, relist } = existing
+        ? getStockChanges(existing, status, orders)
+        : { markSold: [], relist: [] };
+      const stockIds = markSold.length > 0 ? markSold : relist;
+
+      // Stock goes first: if it fails, the order keeps its old status and the
+      // change can simply be tried again, instead of a paid piece staying on sale.
+      if (stockIds.length > 0) {
+        const { error: stockErr } = await supabase
+          .from("products")
+          .update({ is_sold: markSold.length > 0 })
+          .in("id", stockIds);
+        if (stockErr) throw new Error(stockErr.message);
+        await refreshProducts();
+      }
+
       const { error: err } = await supabase
         .from("orders")
         .update({ status })
         .eq("id", id);
-      if (err) throw err;
-
-      const productIds = existing?.items.map((i) => i.productId).filter(Boolean) ?? [];
-
-      // Confirming payment / shipping: mark unique pieces sold.
-      if (existing && CONFIRMED_STATUSES.includes(status) && productIds.length > 0) {
-        await supabase.from("products").update({ is_sold: true }).in("id", productIds);
-        await refreshProducts();
-      }
-
-      // Cancelled: put pieces back on the shop unless someone else bought them.
-      if (existing && status === "Cancelled") {
-        const relistIds = getProductIdsToRelist(existing, orders);
-        if (relistIds.length > 0) {
-          await supabase.from("products").update({ is_sold: false }).in("id", relistIds);
-          await refreshProducts();
-        }
-      }
+      if (err) throw new Error(err.message);
 
       await refreshOrders();
     },
