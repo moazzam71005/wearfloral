@@ -60,9 +60,9 @@ describe("mapDbProduct", () => {
 
 describe("productToDb", () => {
   it("round-trips a product without changing it", () => {
-    const { id: _id, created_at: _created, ...columns } = row;
-    expect(productToDb(mapDbProduct(row))).toEqual({
-      ...columns,
+    const saved = productToDb(mapDbProduct(row));
+    expect({ id: row.id, created_at: row.created_at, ...saved }).toEqual({
+      ...row,
       image_path: "https://img.test/b.jpg",
     });
   });
