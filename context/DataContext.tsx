@@ -9,6 +9,7 @@ import {
   useState,
 } from "react";
 import { supabase } from "@/lib/supabase";
+import { getCustomerTotals } from "@/lib/admin-stats";
 import { mapDbProduct, productToDb } from "@/lib/db-mappers";
 import { PRODUCT_IMAGE_BUCKET, REVIEW_IMAGE_BUCKET } from "@/lib/constants";
 import {
@@ -188,21 +189,18 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
       .order("created_at", { ascending: false });
     if (profileErr) throw profileErr;
 
-    const { data: allOrders } = await supabase
+    const { data: allOrders, error: ordersErr } = await supabase
       .from("orders")
       .select("customer_id, total, status");
+    if (ordersErr) throw ordersErr;
 
-    const statsMap = new Map<string, { count: number; spent: number }>();
-    (allOrders ?? []).forEach((o) => {
-      const cid = o.customer_id as string | null;
-      if (!cid) return;
-      const current = statsMap.get(cid) ?? { count: 0, spent: 0 };
-      if (o.status !== "Cancelled") {
-        current.count += 1;
-        current.spent += Number(o.total);
-      }
-      statsMap.set(cid, current);
-    });
+    const statsMap = getCustomerTotals(
+      (allOrders ?? []).map((o) => ({
+        customerId: o.customer_id as string | null,
+        total: Number(o.total),
+        status: o.status as OrderStatus,
+      }))
+    );
 
     setCustomers(
       (profiles ?? []).map((p) => {

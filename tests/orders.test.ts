@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { buildRevenueByDate, getDashboardStats } from "@/lib/admin-stats";
+import {
+  buildRevenueByBrand,
+  buildRevenueByDate,
+  getCustomerTotals,
+  getDashboardStats,
+} from "@/lib/admin-stats";
 import {
   getOfflineSoldProducts,
   getProductIdsToRelist,
@@ -87,5 +92,32 @@ describe("admin stats", () => {
     expect(stats.totalRevenue).toBe(4750);
     expect(stats.totalProfit).toBe(1500);
     expect(stats.availablePieces).toBe(1);
+  });
+});
+
+describe("getCustomerTotals", () => {
+  it("counts open orders but only adds paid ones to the money spent", () => {
+    const by = { customerId: "c1" };
+    const totals = getCustomerTotals([
+      makeOrder("A", "Delivered", ["p1"], by),
+      makeOrder("B", "Pending", ["p2"], by),
+      makeOrder("C", "Cancelled", ["p3"], by),
+      makeOrder("D", "Delivered", ["p4"]), // guest
+    ]);
+    expect(Array.from(totals)).toEqual([["c1", { count: 2, spent: 4750 }]]);
+  });
+});
+
+describe("buildRevenueByBrand", () => {
+  it("adds online and in-store sales, highest brand first", () => {
+    const inStore = makeProduct({ id: "p9", brand: "Khaadi", isSold: true, discountPrice: 9000 });
+    const orders = [
+      makeOrder("A", "Shipped", ["p1"]),
+      makeOrder("B", "Pending", ["p2"]),
+    ];
+    expect(buildRevenueByBrand(orders, [inStore])).toEqual([
+      { brand: "Khaadi", revenue: 9000, profit: 6000 },
+      { brand: "Sapphire", revenue: 4500, profit: 1500 },
+    ]);
   });
 });

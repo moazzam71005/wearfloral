@@ -1,6 +1,6 @@
-import type { DashboardStats, Order, Product } from "./types";
+import type { DashboardStats, Order, OrderStatus, Product } from "./types";
 import { getOfflineSaleProfit, getOfflineSaleRevenue } from "./types";
-import { getOfflineSoldProducts } from "./products";
+import { CONFIRMED_STATUSES, getOfflineSoldProducts } from "./products";
 
 /** Local calendar day (YYYY-MM-DD), so late-night orders land on the right day. */
 function toDayKey(date: Date): string {
@@ -136,6 +136,22 @@ export function buildRevenueByBrand(orders: Order[], products: Product[] = []) {
   return Array.from(map.entries())
     .map(([brand, data]) => ({ brand, ...data }))
     .sort((a, b) => b.revenue - a.revenue);
+}
+
+/** Orders and money spent per customer. Only paid orders count as spent. */
+export function getCustomerTotals(
+  orders: { customerId: string | null; total: number; status: OrderStatus }[]
+): Map<string, { count: number; spent: number }> {
+  const totals = new Map<string, { count: number; spent: number }>();
+  for (const { customerId, total, status } of orders) {
+    if (!customerId || status === "Cancelled") continue;
+    const current = totals.get(customerId) ?? { count: 0, spent: 0 };
+    totals.set(customerId, {
+      count: current.count + 1,
+      spent: current.spent + (CONFIRMED_STATUSES.includes(status) ? total : 0),
+    });
+  }
+  return totals;
 }
 
 export function getOfflineSalesTotals(products: Product[], orders: Order[]) {
