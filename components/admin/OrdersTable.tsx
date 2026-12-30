@@ -54,7 +54,16 @@ export function OrdersTable({ orders, onSelect, compact }: OrdersTableProps) {
                 className={onSelect ? "cursor-pointer hover:bg-stone-50" : ""}
                 onClick={() => onSelect?.(order)}
               >
-                <TableCell className="font-medium">{order.id}</TableCell>
+                <TableCell className="font-medium">
+                  {onSelect ? (
+                    // The row handles the click; the button makes it reachable by keyboard.
+                    <button type="button" aria-label={`Open order ${order.id}`}>
+                      {order.id}
+                    </button>
+                  ) : (
+                    order.id
+                  )}
+                </TableCell>
                 <TableCell>{order.customerName}</TableCell>
                 {!compact && (
                   <TableCell className="hidden md:table-cell">

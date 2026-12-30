@@ -67,6 +67,7 @@ export default function AdminProductsPage() {
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400" />
           <Input
             placeholder="Search products..."
+            aria-label="Search products"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="pl-10"
@@ -149,7 +150,7 @@ export default function AdminProductsPage() {
                   </TableCell>
                   <TableCell className="text-right">
                     <div className="flex justify-end gap-1">
-                      <Button variant="ghost" size="icon" onClick={() => openForm(product)}>
+                      <Button variant="ghost" size="icon" aria-label={`Edit ${product.productCode}`} onClick={() => openForm(product)}>
                         <Pencil className="h-4 w-4" />
                       </Button>
                       {!product.isSold && (
@@ -159,6 +160,7 @@ export default function AdminProductsPage() {
                             size="icon"
                             className="text-amber-600 hover:text-amber-700 hover:bg-amber-50"
                             title="Mark as sold out"
+                            aria-label={`Mark ${product.productCode} as sold out`}
                             disabled={markingSoldId === product.id}
                             onClick={async () => {
                               if (
@@ -182,6 +184,7 @@ export default function AdminProductsPage() {
                             variant="ghost"
                             size="icon"
                             className="text-red-500"
+                            aria-label={`Delete ${product.productCode}`}
                             onClick={async () => {
                               if (!confirm(`Delete "${product.name}" (${product.productCode})?`)) return;
                               await runAction(

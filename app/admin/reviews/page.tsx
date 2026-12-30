@@ -172,6 +172,7 @@ export default function AdminReviewsPage() {
                 variant="ghost"
                 size="icon"
                 className="shrink-0 text-red-500"
+                aria-label={`Delete review by ${review.customerName}`}
                 onClick={async () => {
                   if (!confirm("Delete this review?")) return;
                   setDeleteError("");
@@ -196,8 +197,9 @@ export default function AdminReviewsPage() {
           </DialogHeader>
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <Label>Customer name *</Label>
+              <Label htmlFor="review-name">Customer name *</Label>
               <Input
+                id="review-name"
                 value={form.customerName}
                 onChange={(e) => setForm({ ...form, customerName: e.target.value })}
                 className="mt-1"
@@ -206,8 +208,9 @@ export default function AdminReviewsPage() {
               />
             </div>
             <div>
-              <Label>Review *</Label>
+              <Label htmlFor="review-text">Review *</Label>
               <Textarea
+                id="review-text"
                 value={form.reviewText}
                 onChange={(e) => setForm({ ...form, reviewText: e.target.value })}
                 className="mt-1 min-h-[100px]"

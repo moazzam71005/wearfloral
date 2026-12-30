@@ -171,6 +171,7 @@ export function ProductFormModal({
                     } bg-stone-100`}
                     onClick={() => setThumbnailIndex(index)}
                     title="Set as thumbnail"
+                    aria-pressed={thumbnailIndex === index}
                   >
                     <Image src={preview} alt={`Preview ${index + 1}`} fill className="object-cover" />
                   </button>
@@ -184,6 +185,7 @@ export function ProductFormModal({
                       type="button"
                       variant="ghost"
                       size="icon"
+                      aria-label={`Remove photo ${index + 1}`}
                       className="absolute -right-2 -top-2 h-6 w-6 rounded-full bg-white text-stone-600 shadow"
                       onClick={() => {
                         const newPreviews = previewUrls.filter((_, i) => i !== index);
@@ -240,8 +242,9 @@ export function ProductFormModal({
           </label>
 
           <div>
-            <Label>Product ID *</Label>
+            <Label htmlFor="product-code">Product ID *</Label>
             <Input
+              id="product-code"
               required
               value={form.productCode}
               onChange={(e) => setForm({ ...form, productCode: e.target.value })}
@@ -317,8 +320,9 @@ export function ProductFormModal({
           </div>
 
           <div>
-            <Label>Name</Label>
+            <Label htmlFor="product-name">Name</Label>
             <Input
+              id="product-name"
               value={form.name}
               onChange={(e) => setForm({ ...form, name: e.target.value })}
               placeholder="Auto-generated if empty"
@@ -327,8 +331,9 @@ export function ProductFormModal({
           </div>
 
           <div>
-            <Label>Description</Label>
+            <Label htmlFor="product-description">Description</Label>
             <Textarea
+              id="product-description"
               value={form.description}
               onChange={(e) => setForm({ ...form, description: e.target.value })}
               rows={8}
@@ -342,8 +347,9 @@ export function ProductFormModal({
 
           <div className="grid grid-cols-3 gap-3">
             <div>
-              <Label>Display Price</Label>
+              <Label htmlFor="product-display-price">Display Price</Label>
               <Input
+                id="product-display-price"
                 type="number"
                 required
                 min={0}
@@ -353,8 +359,9 @@ export function ProductFormModal({
               />
             </div>
             <div>
-              <Label>Discount Price</Label>
+              <Label htmlFor="product-discount-price">Discount Price</Label>
               <Input
+                id="product-discount-price"
                 type="number"
                 required
                 min={0}
@@ -364,8 +371,9 @@ export function ProductFormModal({
               />
             </div>
             <div>
-              <Label>Cost Price</Label>
+              <Label htmlFor="product-cost-price">Cost Price</Label>
               <Input
+                id="product-cost-price"
                 type="number"
                 required
                 min={0}
