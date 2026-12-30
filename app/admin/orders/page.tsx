@@ -31,10 +31,33 @@ export default function AdminOrdersPage() {
   const { orders, updateOrderStatus, refreshOrders } = useData();
   const [statusFilter, setStatusFilter] = useState<OrderStatus | "All">("All");
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
+  const [loadError, setLoadError] = useState("");
+  const [statusError, setStatusError] = useState("");
+  const [saving, setSaving] = useState(false);
 
   useEffect(() => {
-    refreshOrders();
+    refreshOrders().catch(() =>
+      setLoadError("Couldn't load orders. Check your connection and refresh the page.")
+    );
   }, [refreshOrders]);
+
+  const openOrder = (order: Order | null) => {
+    setStatusError("");
+    setSelectedOrder(order);
+  };
+
+  const changeStatus = async (order: Order, status: OrderStatus) => {
+    setSaving(true);
+    setStatusError("");
+    try {
+      await updateOrderStatus(order.id, status);
+      setSelectedOrder((current) => (current?.id === order.id ? { ...current, status } : current));
+    } catch {
+      setStatusError(`Couldn't change the status to ${status}. Please try again.`);
+    } finally {
+      setSaving(false);
+    }
+  };
 
   const filtered = statusFilter === "All" ? orders : orders.filter((o) => o.status === statusFilter);
   const sorted = [...filtered].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
@@ -64,9 +87,15 @@ export default function AdminOrdersPage() {
         ))}
       </div>
 
-      <OrdersTable orders={sorted} onSelect={setSelectedOrder} />
+      {loadError && (
+        <p role="alert" className="rounded-lg bg-red-50 px-4 py-2 text-sm text-red-700">
+          {loadError}
+        </p>
+      )}
 
-      <Sheet open={!!selectedOrder} onOpenChange={(open) => !open && setSelectedOrder(null)}>
+      <OrdersTable orders={sorted} onSelect={openOrder} />
+
+      <Sheet open={!!selectedOrder} onOpenChange={(open) => !open && openOrder(null)}>
         <SheetContent className="w-full overflow-y-auto px-6 sm:max-w-md sm:px-8">
           {selectedOrder && (
             <>
@@ -78,19 +107,23 @@ export default function AdminOrdersPage() {
                   <p className="text-sm font-medium text-stone-500">Status</p>
                   <Select
                     value={selectedOrder.status}
-                    onValueChange={async (v) => {
-                      if (!v) return;
-                      await updateOrderStatus(selectedOrder.id, v as OrderStatus);
-                      setSelectedOrder({ ...selectedOrder, status: v as OrderStatus });
+                    disabled={saving}
+                    onValueChange={(v) => {
+                      if (v && v !== selectedOrder.status) {
+                        void changeStatus(selectedOrder, v as OrderStatus);
+                      }
                     }}
                   >
-                    <SelectTrigger className="mt-1"><SelectValue /></SelectTrigger>
+                    <SelectTrigger className="mt-1" aria-label="Order status"><SelectValue /></SelectTrigger>
                     <SelectContent>
                       {statuses.filter((s) => s !== "All").map((s) => (
                         <SelectItem key={s} value={s}>{s}</SelectItem>
                       ))}
                     </SelectContent>
                   </Select>
+                  {statusError && (
+                    <p role="alert" className="mt-2 text-sm text-red-700">{statusError}</p>
+                  )}
                   {selectedOrder.status === "Pending" && (
                     <p className="mt-2 text-xs text-stone-500">
                       Waiting for WhatsApp confirmation. Move to Processing after payment proof to mark items sold.
