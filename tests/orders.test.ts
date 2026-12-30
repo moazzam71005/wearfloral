@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { buildRevenueByDate, getDashboardStats } from "@/lib/admin-stats";
-import { getProductIdsToRelist } from "@/lib/products";
+import { getOfflineSoldProducts, getProductIdsToRelist } from "@/lib/products";
 import { makeOrder, makeProduct } from "./factories";
 
 describe("getProductIdsToRelist", () => {
@@ -16,6 +16,23 @@ describe("getProductIdsToRelist", () => {
     expect(getProductIdsToRelist(unpaid, [paid, unpaid])).toEqual([]);
     expect(getProductIdsToRelist(alsoConfirmed, [paid, alsoConfirmed])).toEqual(["p2"]);
   });
+});
+
+describe("getOfflineSoldProducts", () => {
+  const sold = makeProduct({ isSold: true });
+
+  it("counts a sold piece once when it was paid for online", () => {
+    expect(getOfflineSoldProducts([sold], [makeOrder("A", "Delivered", ["p1"])])).toEqual([]);
+  });
+
+  it.each(["Pending", "Cancelled"] as const)(
+    "still counts an in-store sale when the piece also has a %s order",
+    (status) => {
+      const orders = [makeOrder("A", status, ["p1"])];
+      expect(getOfflineSoldProducts([sold], orders)).toEqual([sold]);
+      expect(getDashboardStats([sold], orders).totalRevenue).toBe(4500);
+    }
+  );
 });
 
 describe("admin stats", () => {

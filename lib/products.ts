@@ -36,10 +36,15 @@ export function sortProductsForDisplay(products: Product[]): Product[] {
   });
 }
 
-/** Products marked sold in admin without a matching online order. */
+/**
+ * Products marked sold in admin without a matching paid online order. Pending and
+ * cancelled orders are not in the revenue figures, so they must not hide a sale here.
+ */
 export function getOfflineSoldProducts(products: Product[], orders: Order[]): Product[] {
   const soldOnlineIds = new Set(
-    orders.flatMap((order) => order.items.map((item) => item.productId))
+    orders
+      .filter((order) => CONFIRMED_STATUSES.includes(order.status))
+      .flatMap((order) => order.items.map((item) => item.productId))
   );
   return products.filter((product) => product.isSold && !soldOnlineIds.has(product.id));
 }
