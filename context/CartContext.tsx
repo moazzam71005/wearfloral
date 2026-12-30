@@ -8,6 +8,7 @@ import {
   useMemo,
   useState,
 } from "react";
+import { parseCart } from "@/lib/cart-storage";
 import type { CartItem } from "@/lib/types";
 
 interface CartContextValue {
@@ -35,17 +36,20 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     try {
-      const stored = localStorage.getItem(CART_STORAGE_KEY);
-      if (stored) setItems(JSON.parse(stored));
+      setItems(parseCart(localStorage.getItem(CART_STORAGE_KEY)));
     } catch {
-      // ignore
+      // Storage is blocked in some private windows; the cart still works in memory.
     }
     setHydrated(true);
   }, []);
 
   useEffect(() => {
     if (!hydrated) return;
-    localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(items));
+    try {
+      localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(items));
+    } catch {
+      // Storage is full or blocked; keep the cart in memory.
+    }
   }, [items, hydrated]);
 
   const addItem = useCallback((item: CartItem) => {
