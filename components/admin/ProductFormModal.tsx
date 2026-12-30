@@ -273,7 +273,11 @@ export function ProductFormModal({
                 });
               }}
             >
-              <SelectTrigger className="mt-1"><SelectValue /></SelectTrigger>
+              <SelectTrigger className="mt-1" aria-label="Type">
+                <SelectValue>
+                  {PRODUCT_CATEGORIES.find((c) => c.value === form.category)?.label}
+                </SelectValue>
+              </SelectTrigger>
               <SelectContent>
                 {PRODUCT_CATEGORIES.map((c) => (
                   <SelectItem key={c.value} value={c.value}>{c.label}</SelectItem>

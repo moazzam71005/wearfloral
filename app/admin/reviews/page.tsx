@@ -70,6 +70,8 @@ export default function AdminReviewsPage() {
     [allProducts]
   );
 
+  const linkedProduct = soldProducts.find((p) => p.id === form.productId);
+
   const resetForm = () => {
     setForm({ customerName: "", reviewText: "", rating: 5, productId: "" });
     setPhotoFile(null);
@@ -251,8 +253,12 @@ export default function AdminReviewsPage() {
                   setForm({ ...form, productId: !v || v === "__none__" ? "" : v })
                 }
               >
-                <SelectTrigger className="mt-1">
-                  <SelectValue placeholder="Link to a sold piece" />
+                <SelectTrigger className="mt-1" aria-label="Sold product">
+                  <SelectValue>
+                    {linkedProduct
+                      ? `${linkedProduct.brand}, ${linkedProduct.productCode}`
+                      : "No product linked"}
+                  </SelectValue>
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="__none__">No product linked</SelectItem>
