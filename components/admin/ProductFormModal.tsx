@@ -77,6 +77,8 @@ export function ProductFormModal({
   const [error, setError] = useState("");
   const [previewUrls, setPreviewUrls] = useState<string[]>(product?.imageUrls ?? []);
   const [imageFiles, setImageFiles] = useState<File[]>([]);
+  // Saved photos still kept; previews show these until new files replace them.
+  const [savedPaths, setSavedPaths] = useState<string[]>(product?.imagePaths ?? []);
   const [thumbnailIndex, setThumbnailIndex] = useState<number>(product?.thumbnailIndex ?? 0);
   const [isSold, setIsSold] = useState(product?.isSold ?? false);
 
@@ -132,7 +134,7 @@ export function ProductFormModal({
             : `${form.brand.trim()} - ${form.productCode}`),
         volume: form.category === "bedsheet" ? BEDSHEET_SIZE : form.volume,
         imagePath: product?.imagePath ?? "",
-        imagePaths: product?.imagePaths ?? [],
+        imagePaths: savedPaths,
         thumbnailIndex,
         isSold,
       };
@@ -185,9 +187,12 @@ export function ProductFormModal({
                       className="absolute -right-2 -top-2 h-6 w-6 rounded-full bg-white text-stone-600 shadow"
                       onClick={() => {
                         const newPreviews = previewUrls.filter((_, i) => i !== index);
-                        const newFiles = imageFiles.filter((_, i) => i !== index);
                         setPreviewUrls(newPreviews);
-                        setImageFiles(newFiles);
+                        if (imageFiles.length > 0) {
+                          setImageFiles(imageFiles.filter((_, i) => i !== index));
+                        } else {
+                          setSavedPaths(savedPaths.filter((_, i) => i !== index));
+                        }
                         if (thumbnailIndex >= newPreviews.length) {
                           setThumbnailIndex(Math.max(0, newPreviews.length - 1));
                         } else if (index < thumbnailIndex) {
