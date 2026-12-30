@@ -7,6 +7,7 @@ import { useData } from "@/context/DataContext";
 import { formatCurrency } from "@/lib/format";
 import { calcProfit, getOfflineSaleProfit } from "@/lib/types";
 import { sortProductsForDisplay } from "@/lib/products";
+import { matchesSearch } from "@/lib/search";
 import type { Product } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -52,12 +53,7 @@ export default function AdminProductsPage() {
   };
 
   const filtered = sortProductsForDisplay(
-    allProducts.filter(
-      (p) =>
-        p.name.toLowerCase().includes(search.toLowerCase()) ||
-        p.productCode.toLowerCase().includes(search.toLowerCase()) ||
-        p.brand.toLowerCase().includes(search.toLowerCase())
-    )
+    allProducts.filter((p) => matchesSearch([p.name, p.productCode, p.brand], search))
   );
 
   return (
@@ -102,7 +98,9 @@ export default function AdminProductsPage() {
             {filtered.length === 0 ? (
               <TableRow>
                 <TableCell colSpan={8} className="text-center py-8 text-stone-500">
-                  No products yet. Add your first fabric piece or bedsheet.
+                  {search.trim()
+                    ? "No products match your search."
+                    : "No products yet. Add your first fabric piece or bedsheet."}
                 </TableCell>
               </TableRow>
             ) : (

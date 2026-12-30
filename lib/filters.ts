@@ -1,5 +1,6 @@
 import type { Product, ProductFilters } from "./types";
 import { soldLast } from "./products";
+import { matchesSearch } from "./search";
 
 export function filterProducts(
   products: Product[],
@@ -8,13 +9,8 @@ export function filterProducts(
   let result = [...products];
 
   if (filters.search) {
-    const q = filters.search.toLowerCase();
-    result = result.filter(
-      (p) =>
-        p.name.toLowerCase().includes(q) ||
-        p.brand.toLowerCase().includes(q) ||
-        p.productCode.toLowerCase().includes(q) ||
-        p.volume.toLowerCase().includes(q)
+    result = result.filter((p) =>
+      matchesSearch([p.name, p.brand, p.productCode, p.volume], filters.search)
     );
   }
 
