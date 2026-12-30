@@ -34,6 +34,17 @@ export default function AdminProductsPage() {
     refreshProducts();
   }, [refreshProducts]);
 
+  const [actionError, setActionError] = useState("");
+
+  const runAction = async (action: () => Promise<void>, failure: string) => {
+    setActionError("");
+    try {
+      await action();
+    } catch {
+      setActionError(failure);
+    }
+  };
+
   const openForm = (product: Product | null) => {
     setEditingProduct(product);
     setFormKey((key) => key + 1);
@@ -65,6 +76,12 @@ export default function AdminProductsPage() {
           <Plus className="h-4 w-4" /> Add Product
         </Button>
       </div>
+
+      {actionError && (
+        <p role="alert" className="rounded-lg bg-red-50 px-4 py-2 text-sm text-red-700">
+          {actionError}
+        </p>
+      )}
 
       <div className="overflow-x-auto rounded-xl border border-stone-200 bg-white">
         <Table>
@@ -152,11 +169,11 @@ export default function AdminProductsPage() {
                                 return;
                               }
                               setMarkingSoldId(product.id);
-                              try {
-                                await markProductSold(product.id);
-                              } finally {
-                                setMarkingSoldId(null);
-                              }
+                              await runAction(
+                                () => markProductSold(product.id),
+                                `Couldn't mark "${product.name}" as sold. Please try again.`
+                              );
+                              setMarkingSoldId(null);
                             }}
                           >
                             <Tag className="h-4 w-4" />
@@ -166,7 +183,11 @@ export default function AdminProductsPage() {
                             size="icon"
                             className="text-red-500"
                             onClick={async () => {
-                              if (confirm("Delete this product?")) await deleteProduct(product.id);
+                              if (!confirm(`Delete "${product.name}" (${product.productCode})?`)) return;
+                              await runAction(
+                                () => deleteProduct(product.id),
+                                `Couldn't delete "${product.name}". Please try again.`
+                              );
                             }}
                           >
                             <Trash2 className="h-4 w-4" />

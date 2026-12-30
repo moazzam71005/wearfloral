@@ -50,6 +50,7 @@ export default function AdminReviewsPage() {
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [deleteError, setDeleteError] = useState("");
   const [photoFile, setPhotoFile] = useState<File | null>(null);
   const [preview, setPreview] = useState("");
   const [form, setForm] = useState({
@@ -127,6 +128,12 @@ export default function AdminReviewsPage() {
         </Button>
       </div>
 
+      {deleteError && (
+        <p role="alert" className="rounded-lg bg-red-50 px-4 py-2 text-sm text-red-700">
+          {deleteError}
+        </p>
+      )}
+
       <div className="space-y-3">
         {reviews.length === 0 ? (
           <div className="rounded-xl border border-dashed border-stone-200 bg-white py-12 text-center text-sm text-stone-500">
@@ -166,7 +173,13 @@ export default function AdminReviewsPage() {
                 size="icon"
                 className="shrink-0 text-red-500"
                 onClick={async () => {
-                  if (confirm("Delete this review?")) await deleteReview(review.id);
+                  if (!confirm("Delete this review?")) return;
+                  setDeleteError("");
+                  try {
+                    await deleteReview(review.id);
+                  } catch {
+                    setDeleteError("Couldn't delete the review. Please try again.");
+                  }
                 }}
               >
                 <Trash2 className="h-4 w-4" />
