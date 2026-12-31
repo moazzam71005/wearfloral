@@ -24,12 +24,12 @@ export function formatAuthError(message: string): string {
 
   if (
     lower.includes("row-level security") ||
-    lower.includes("rls") ||
+    /\brls\b/.test(lower) ||
     lower.includes("permission denied") ||
     lower.includes("not authorized") ||
     lower.includes("jwt")
   ) {
-    return "Your account must be verified to checkout. Please confirm your email, then sign in again.";
+    return "Please sign in again. If you just signed up, confirm your email first.";
   }
 
   return message || "Something went wrong. Please try again.";

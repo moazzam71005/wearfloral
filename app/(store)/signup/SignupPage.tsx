@@ -113,8 +113,8 @@ export default function SignupPage() {
         <p className="mt-3 text-sm leading-relaxed text-stone-600">
           We sent a verification link to{" "}
           <span className="font-semibold text-stone-900">{pendingEmail}</span>.
-          Open that email and tap <strong>Verify my email</strong> before signing in
-          or checking out on WhatsApp.
+          Open that email and tap <strong>Verify my email</strong> before signing in.
+          You can still order as a guest in the meantime.
         </p>
         <p className="mt-2 text-xs text-stone-500">
           Don&apos;t see it? Check spam or promotions. The link may take a minute to arrive.
