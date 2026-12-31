@@ -3,13 +3,14 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Loader2, Package } from "lucide-react";
 import { useCustomerAuth } from "@/context/CustomerAuthContext";
 import { useData } from "@/context/DataContext";
 import { formatCurrency, formatDate } from "@/lib/format";
 import type { Order } from "@/lib/types";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 
 const statusColors: Record<string, string> = {
   Pending: "bg-yellow-100 text-yellow-800",
@@ -25,6 +26,7 @@ export default function AccountPage() {
   const router = useRouter();
   const [orders, setOrders] = useState<Order[]>([]);
   const [loadingOrders, setLoadingOrders] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
 
   useEffect(() => {
     if (!isLoading && !isAuthenticated) {
@@ -32,12 +34,23 @@ export default function AccountPage() {
     }
   }, [isAuthenticated, isLoading, router]);
 
+  const userId = user?.id;
+  const loadOrders = useCallback(async () => {
+    if (!userId) return;
+    setLoadingOrders(true);
+    setLoadFailed(false);
+    try {
+      setOrders(await fetchCustomerOrders(userId));
+    } catch {
+      setLoadFailed(true);
+    } finally {
+      setLoadingOrders(false);
+    }
+  }, [userId, fetchCustomerOrders]);
+
   useEffect(() => {
-    if (!user) return;
-    fetchCustomerOrders(user.id)
-      .then(setOrders)
-      .finally(() => setLoadingOrders(false));
-  }, [user, fetchCustomerOrders]);
+    void loadOrders();
+  }, [loadOrders]);
 
   if (isLoading || !isAuthenticated) {
     return (
@@ -52,7 +65,7 @@ export default function AccountPage() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold text-stone-900">My Account</h1>
-          <p className="mt-1 text-sm text-stone-500">{profile?.name} · {user?.email}</p>
+          <p className="mt-1 text-sm text-stone-500">{[profile?.name, user?.email].filter(Boolean).join(" · ")}</p>
         </div>
         <button
           onClick={() => signOut()}
@@ -63,8 +76,8 @@ export default function AccountPage() {
       </div>
 
       <div className="mt-6 rounded-xl border border-stone-200 bg-stone-50 p-4 text-sm">
-        <p><span className="font-medium">Phone:</span> {profile?.phone}</p>
-        <p className="mt-1"><span className="font-medium">Address:</span> {profile?.address}, {profile?.city}</p>
+        <p><span className="font-medium">Phone:</span> {profile?.phone || "Not added"}</p>
+        <p className="mt-1"><span className="font-medium">Address:</span> {[profile?.address, profile?.city].filter(Boolean).join(", ") || "Not added"}</p>
       </div>
 
       <h2 className="mt-10 text-lg font-semibold text-stone-900">Order History</h2>
@@ -72,6 +85,13 @@ export default function AccountPage() {
       {loadingOrders ? (
         <div className="flex justify-center py-12">
           <Loader2 className="h-6 w-6 animate-spin text-rose-400" />
+        </div>
+      ) : loadFailed ? (
+        <div role="alert" className="mt-4 rounded-xl border border-stone-200 p-6 text-center">
+          <p className="text-stone-700">We couldn&apos;t load your orders. They are still saved.</p>
+          <Button variant="outline" className="mt-4" onClick={() => void loadOrders()}>
+            Try again
+          </Button>
         </div>
       ) : orders.length === 0 ? (
         <div className="mt-8 text-center py-12">
