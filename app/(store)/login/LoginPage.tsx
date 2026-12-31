@@ -38,7 +38,11 @@ export default function LoginPage() {
     // The length rule is for new passwords. Here only the server can say if it is right.
     if (!password) errors.password = "Password is required";
     setFieldErrors(errors);
-    if (Object.keys(errors).length > 0) return;
+    const firstInvalid = Object.keys(errors)[0];
+    if (firstInvalid) {
+      document.getElementById(firstInvalid)?.focus();
+      return;
+    }
 
     setLoading(true);
     await signIn(email, password);
@@ -58,15 +62,15 @@ export default function LoginPage() {
       <form onSubmit={handleSubmit} className="mt-8 space-y-4">
         <div>
           <Label htmlFor="email">Email</Label>
-          <Input id="email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} className="mt-1" placeholder="you@email.com" />
-          {fieldErrors.email && <p className="mt-1 text-xs text-red-600">{fieldErrors.email}</p>}
+          <Input id="email" type="email" aria-invalid={fieldErrors.email ? true : undefined} aria-describedby={fieldErrors.email ? "email-error" : undefined} autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} className="mt-1" placeholder="you@email.com" />
+          {fieldErrors.email && <p id="email-error" className="mt-1 text-xs text-red-600">{fieldErrors.email}</p>}
         </div>
         <div>
           <Label htmlFor="password">Password</Label>
-          <Input id="password" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} className="mt-1" />
-          {fieldErrors.password && <p className="mt-1 text-xs text-red-600">{fieldErrors.password}</p>}
+          <Input id="password" type="password" aria-invalid={fieldErrors.password ? true : undefined} aria-describedby={fieldErrors.password ? "password-error" : undefined} autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} className="mt-1" />
+          {fieldErrors.password && <p id="password-error" className="mt-1 text-xs text-red-600">{fieldErrors.password}</p>}
         </div>
-        {error && <p className="rounded-lg bg-red-50 px-4 py-2 text-sm text-red-600">{error}</p>}
+        {error && <p role="alert" className="rounded-lg bg-red-50 px-4 py-2 text-sm text-red-700">{error}</p>}
         <Button type="submit" disabled={loading} className="h-11 w-full bg-rose-600 hover:bg-rose-700 text-white">
           {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
           Sign In

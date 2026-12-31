@@ -200,7 +200,11 @@ export default function ProductDetailClient({
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <p className="font-medium text-stone-900">{review.customerName}</p>
-                    <div className="flex gap-0.5">
+                    <div
+                      className="flex gap-0.5"
+                      role="img"
+                      aria-label={`${review.rating} out of 5 stars`}
+                    >
                       {Array.from({ length: 5 }, (_, i) => (
                         <Star
                           key={i}

@@ -70,7 +70,11 @@ export default function SignupPage() {
       if (v) errors[k] = v;
     });
     setFieldErrors(errors);
-    if (Object.keys(errors).length > 0) return;
+    const firstInvalid = Object.keys(errors)[0];
+    if (firstInvalid) {
+      document.getElementById(firstInvalid)?.focus();
+      return;
+    }
 
     setLoading(true);
     const result = await signUp(form);
@@ -181,15 +185,17 @@ export default function SignupPage() {
               autoComplete={autoComplete}
               value={form[id as keyof typeof form]}
               onChange={(e) => update(id, e.target.value)}
+              aria-invalid={fieldErrors[id] ? true : undefined}
+              aria-describedby={fieldErrors[id] ? `${id}-error` : undefined}
               className="mt-1"
             />
             {fieldErrors[id] && (
-              <p className="mt-1 text-xs text-red-600">{fieldErrors[id]}</p>
+              <p id={`${id}-error`} className="mt-1 text-xs text-red-600">{fieldErrors[id]}</p>
             )}
           </div>
         ))}
         {error && (
-          <p className="rounded-lg bg-red-50 px-4 py-2 text-sm text-red-600">{error}</p>
+          <p role="alert" className="rounded-lg bg-red-50 px-4 py-2 text-sm text-red-700">{error}</p>
         )}
         <Button
           type="submit"

@@ -52,7 +52,7 @@ export function AdminSidebar({ mobile, onClose }: AdminSidebarProps) {
           />
         </Link>
         {mobile && onClose && (
-          <Button variant="ghost" size="icon" onClick={onClose} className="text-stone-400">
+          <Button variant="ghost" size="icon" onClick={onClose} aria-label="Close menu" className="text-stone-400">
             <X className="h-5 w-5" />
           </Button>
         )}

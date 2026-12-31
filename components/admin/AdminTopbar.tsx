@@ -19,6 +19,7 @@ export function AdminTopbar({ title, onMenuClick }: AdminTopbarProps) {
           variant="ghost"
           size="icon"
           className="lg:hidden"
+          aria-label="Open menu"
           onClick={onMenuClick}
         >
           <Menu className="h-5 w-5" />
@@ -34,6 +35,7 @@ export function AdminTopbar({ title, onMenuClick }: AdminTopbarProps) {
           variant="ghost"
           size="sm"
           onClick={logout}
+          aria-label="Log out"
           className="gap-1.5 text-stone-500 hover:text-red-500"
         >
           <LogOut className="h-4 w-4" />
