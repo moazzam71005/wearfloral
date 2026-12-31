@@ -6,7 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Loader2 } from "lucide-react";
 import { useCustomerAuth } from "@/context/CustomerAuthContext";
-import { validateEmail, validatePassword } from "@/lib/validation";
+import { validateEmail } from "@/lib/validation";
 import { safeNextPath } from "@/lib/safe-redirect";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -34,9 +34,9 @@ export default function LoginPage() {
     clearError();
     const errors: Record<string, string> = {};
     const emailErr = validateEmail(email);
-    const passErr = validatePassword(password);
     if (emailErr) errors.email = emailErr;
-    if (passErr) errors.password = passErr;
+    // The length rule is for new passwords. Here only the server can say if it is right.
+    if (!password) errors.password = "Password is required";
     setFieldErrors(errors);
     if (Object.keys(errors).length > 0) return;
 
