@@ -20,12 +20,14 @@ const row: DbProduct = {
 };
 
 let mapDbProduct: typeof import("@/lib/db-mappers").mapDbProduct;
+let mapDbOrder: typeof import("@/lib/db-mappers").mapDbOrder;
+let mapDbReview: typeof import("@/lib/db-mappers").mapDbReview;
 let productToDb: typeof import("@/lib/db-mappers").productToDb;
 
 beforeAll(async () => {
   vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://project.test");
   vi.stubEnv("NEXT_PUBLIC_SUPABASE_ANON_KEY", "test");
-  ({ mapDbProduct, productToDb } = await import("@/lib/db-mappers"));
+  ({ mapDbOrder, mapDbProduct, mapDbReview, productToDb } = await import("@/lib/db-mappers"));
 });
 
 describe("mapDbProduct", () => {
@@ -65,5 +67,45 @@ describe("productToDb", () => {
       ...row,
       image_path: "https://img.test/b.jpg",
     });
+  });
+});
+
+describe("mapDbOrder", () => {
+  const order = {
+    id: "ORD-1",
+    customer_id: null,
+    customer_name: "Buyer",
+    subtotal: "4500.00",
+    shipping_fee: "250.00",
+    total: "4750.00",
+    status: "Pending",
+  };
+
+  it("reads a guest order with numeric totals", () => {
+    const items = [{ product_id: "p1", name: "Lawn", discount_price: "4500.00" }];
+    const mapped = mapDbOrder({ ...order, order_items: items });
+    expect(mapped).toMatchObject({ customerId: null, shipping: 250, total: 4750 });
+    expect(mapped.items[0]).toMatchObject({ productId: "p1", discountPrice: 4500, brand: "" });
+  });
+
+  it("gives an order without items an empty list", () => {
+    expect(mapDbOrder({ ...order, order_items: null }).items).toEqual([]);
+  });
+});
+
+describe("mapDbReview", () => {
+  it("works without a photo or a linked product", () => {
+    const review = mapDbReview({
+      id: "r1",
+      customer_name: "Buyer",
+      review_text: "Lovely",
+      rating: "5",
+      photo_path: null,
+      product_id: null,
+      products: null,
+      is_published: true,
+    });
+    expect(review).toMatchObject({ rating: 5, photoUrl: "", productId: null, isPublished: true });
+    expect(review.productName).toBeUndefined();
   });
 });

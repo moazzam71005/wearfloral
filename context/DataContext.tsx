@@ -10,17 +10,15 @@ import {
 } from "react";
 import { supabase } from "@/lib/supabase";
 import { getCustomerTotals } from "@/lib/admin-stats";
-import { mapDbProduct, productToDb } from "@/lib/db-mappers";
+import { mapDbOrder, mapDbProduct, mapDbReview, productToDb } from "@/lib/db-mappers";
 import { PRODUCT_IMAGE_BUCKET, REVIEW_IMAGE_BUCKET } from "@/lib/constants";
 import {
   getStockChanges,
   sortProductsForDisplay,
 } from "@/lib/products";
-import { getReviewImageUrl } from "@/lib/supabase";
 import type {
   CustomerWithStats,
   Order,
-  OrderItem,
   OrderStatus,
   Product,
   ProductInput,
@@ -63,37 +61,6 @@ interface DataContextValue {
 
 const DataContext = createContext<DataContextValue | null>(null);
 
-function mapDbOrder(row: Record<string, unknown>): Order {
-  const items = (row.order_items as Record<string, unknown>[] | null) ?? [];
-  return {
-    id: row.id as string,
-    customerId: (row.customer_id as string | null) ?? null,
-    customerName: row.customer_name as string,
-    customerEmail: row.customer_email as string,
-    customerPhone: row.customer_phone as string,
-    shippingAddress: row.shipping_address as string,
-    city: row.city as string,
-    items: items.map(
-      (item): OrderItem => ({
-        productId: item.product_id as string,
-        name: item.name as string,
-        imageUrl: (item.image_url as string) ?? "",
-        brand: (item.brand as string) ?? "",
-        volume: (item.volume as string) ?? "",
-        displayPrice: Number(item.display_price),
-        discountPrice: Number(item.discount_price),
-        purchasePrice: Number(item.purchase_price),
-      })
-    ),
-    subtotal: Number(row.subtotal),
-    shipping: Number(row.shipping_fee),
-    total: Number(row.total),
-    status: row.status as OrderStatus,
-    createdAt: row.created_at as string,
-    updatedAt: row.updated_at as string,
-  };
-}
-
 async function uploadProductImage(file: File, productCode: string): Promise<string> {
   const ext = file.name.split(".").pop() ?? "jpg";
   const path = `${productCode}-${Date.now()}.${ext}`;
@@ -122,25 +89,6 @@ async function uploadReviewImage(file: File): Promise<string> {
     .upload(path, file, { upsert: true });
   if (error) throw error;
   return path;
-}
-
-function mapDbReview(row: Record<string, unknown>): Review {
-  const productId = (row.product_id as string | null) ?? null;
-  const linked = row.products as { name?: string; brand?: string } | null;
-  const photoPath = (row.photo_path as string) ?? "";
-  return {
-    id: row.id as string,
-    customerName: row.customer_name as string,
-    reviewText: row.review_text as string,
-    rating: Number(row.rating),
-    photoPath,
-    photoUrl: getReviewImageUrl(photoPath),
-    productId,
-    productName: linked?.name,
-    productBrand: linked?.brand,
-    isPublished: Boolean(row.is_published),
-    createdAt: row.created_at as string,
-  };
 }
 
 export function DataProvider({ children }: { children: React.ReactNode }) {

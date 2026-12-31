@@ -1,5 +1,5 @@
-import type { Product } from "./types";
-import { getProductImageUrl } from "./supabase";
+import type { Order, OrderItem, OrderStatus, Product, Review } from "./types";
+import { getProductImageUrl, getReviewImageUrl } from "./supabase";
 
 export interface DbProduct {
   id: string;
@@ -81,5 +81,55 @@ export function productToDb(
     purchase_price: product.purchasePrice,
     is_sold: product.isSold ?? false,
     category: product.category === "bedsheet" ? "bedsheet" : "fabric",
+  };
+}
+
+export function mapDbOrder(row: Record<string, unknown>): Order {
+  const items = (row.order_items as Record<string, unknown>[] | null) ?? [];
+  return {
+    id: row.id as string,
+    customerId: (row.customer_id as string | null) ?? null,
+    customerName: row.customer_name as string,
+    customerEmail: row.customer_email as string,
+    customerPhone: row.customer_phone as string,
+    shippingAddress: row.shipping_address as string,
+    city: row.city as string,
+    items: items.map(
+      (item): OrderItem => ({
+        productId: item.product_id as string,
+        name: item.name as string,
+        imageUrl: (item.image_url as string) ?? "",
+        brand: (item.brand as string) ?? "",
+        volume: (item.volume as string) ?? "",
+        displayPrice: Number(item.display_price),
+        discountPrice: Number(item.discount_price),
+        purchasePrice: Number(item.purchase_price),
+      })
+    ),
+    subtotal: Number(row.subtotal),
+    shipping: Number(row.shipping_fee),
+    total: Number(row.total),
+    status: row.status as OrderStatus,
+    createdAt: row.created_at as string,
+    updatedAt: row.updated_at as string,
+  };
+}
+
+export function mapDbReview(row: Record<string, unknown>): Review {
+  const productId = (row.product_id as string | null) ?? null;
+  const linked = row.products as { name?: string; brand?: string } | null;
+  const photoPath = (row.photo_path as string) ?? "";
+  return {
+    id: row.id as string,
+    customerName: row.customer_name as string,
+    reviewText: row.review_text as string,
+    rating: Number(row.rating),
+    photoPath,
+    photoUrl: getReviewImageUrl(photoPath),
+    productId,
+    productName: linked?.name,
+    productBrand: linked?.brand,
+    isPublished: Boolean(row.is_published),
+    createdAt: row.created_at as string,
   };
 }
