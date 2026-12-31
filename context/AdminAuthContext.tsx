@@ -9,6 +9,7 @@ import {
   useState,
 } from "react";
 import type { User } from "@supabase/supabase-js";
+import { isAdminUser } from "@/lib/admin-role";
 import { supabase } from "@/lib/supabase";
 
 interface AdminAuthContextValue {
@@ -21,16 +22,6 @@ interface AdminAuthContextValue {
 }
 
 const AdminAuthContext = createContext<AdminAuthContextValue | null>(null);
-
-function isAdminUser(user: User): boolean {
-  // Only decides which screens to show. Data access is enforced by RLS, which
-  // trusts app_metadata.role alone (migration 008). The user_metadata check stays
-  // so the owner can still sign in before that migration has been run.
-  return (
-    user.user_metadata?.is_admin === true ||
-    user.app_metadata?.role === "admin"
-  );
-}
 
 export function AdminAuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);

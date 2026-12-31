@@ -9,6 +9,7 @@ import {
   useState,
 } from "react";
 import type { User } from "@supabase/supabase-js";
+import { isAdminUser } from "@/lib/admin-role";
 import { supabase } from "@/lib/supabase";
 import { formatAuthError, isEmailVerified } from "@/lib/auth-errors";
 import type { Profile } from "@/lib/types";
@@ -42,13 +43,6 @@ interface CustomerAuthContextValue {
 }
 
 const CustomerAuthContext = createContext<CustomerAuthContextValue | null>(null);
-
-function isAdminUser(user: User): boolean {
-  return (
-    user.user_metadata?.is_admin === true ||
-    user.app_metadata?.role === "admin"
-  );
-}
 
 async function fetchProfile(userId: string): Promise<Profile | null> {
   const { data, error } = await supabase
