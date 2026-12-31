@@ -70,6 +70,11 @@ export function buildPageMetadata({
   };
 }
 
+/** JSON for a script tag. Escaping "<" stops text like "</script>" from ending the tag. */
+export function serialiseJsonLd(data: unknown): string {
+  return JSON.stringify(data).replace(/</g, "\\u003c");
+}
+
 export function organizationJsonLd() {
   return {
     "@context": "https://schema.org",

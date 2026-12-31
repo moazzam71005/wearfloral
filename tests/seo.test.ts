@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { SITE_URL, absoluteUrl, buildPageMetadata, productJsonLd } from "@/lib/seo";
+import {
+  SITE_URL,
+  absoluteUrl,
+  buildPageMetadata,
+  productJsonLd,
+  serialiseJsonLd,
+} from "@/lib/seo";
 import { makeProduct } from "./factories";
 
 describe("absoluteUrl", () => {
@@ -34,5 +40,14 @@ describe("productJsonLd", () => {
       price: 6000,
       availability: "https://schema.org/OutOfStock",
     });
+  });
+});
+
+describe("serialiseJsonLd", () => {
+  it("cannot close the script tag, and still reads back the same", () => {
+    const data = { name: "Lawn </script><script>alert(1)</script>" };
+    const text = serialiseJsonLd(data);
+    expect(text).not.toContain("<");
+    expect(JSON.parse(text)).toEqual(data);
   });
 });
