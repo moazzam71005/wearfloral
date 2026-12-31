@@ -13,6 +13,7 @@ import { getCustomerTotals } from "@/lib/admin-stats";
 import { mapDbOrder, mapDbProduct, mapDbReview, productToDb } from "@/lib/db-mappers";
 import { PRODUCT_IMAGE_BUCKET, REVIEW_IMAGE_BUCKET } from "@/lib/constants";
 import {
+  describeSaveError,
   getStockChanges,
   sortProductsForDisplay,
 } from "@/lib/products";
@@ -236,7 +237,7 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
           isSold: data.isSold ?? false,
         })
       );
-      if (err) throw err;
+      if (err) throw new Error(describeSaveError(err, data.productCode));
       await refreshProducts();
     },
     [refreshProducts]
@@ -279,7 +280,7 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
         .from("products")
         .update(updates)
         .eq("id", id);
-      if (err) throw err;
+      if (err) throw new Error(describeSaveError(err, updates.product_code));
       await refreshProducts();
     },
     [allProducts, refreshProducts]

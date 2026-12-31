@@ -64,3 +64,14 @@ export function getOfflineSoldProducts(products: Product[], orders: Order[]): Pr
   );
   return products.filter((product) => product.isSold && !soldOnlineIds.has(product.id));
 }
+
+/** Postgres reports a repeated unique value, here the product ID, with code 23505. */
+export function describeSaveError(
+  error: { code?: string; message: string },
+  productCode: string
+): string {
+  if (error.code === "23505") {
+    return `Product ID "${productCode}" is already used by another piece.`;
+  }
+  return error.message || "Failed to save product";
+}
