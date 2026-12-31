@@ -18,6 +18,18 @@ interface RevenueChartProps {
 }
 
 export function RevenueChart({ data, compact }: RevenueChartProps) {
+  if (data.length === 0) {
+    return (
+      <div
+        className={`flex items-center justify-center text-sm text-stone-500 ${
+          compact ? "h-[200px]" : "h-80"
+        }`}
+      >
+        No sales yet. Paid orders and in-store sales will show here.
+      </div>
+    );
+  }
+
   return (
     <ResponsiveContainer width="100%" height={compact ? 200 : 320}>
       <LineChart data={data}>
