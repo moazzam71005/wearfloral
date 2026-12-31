@@ -148,10 +148,11 @@ export default function AdminOrdersPage() {
 
                 <div>
                   <p className="text-sm font-medium text-stone-500 mb-3">Items</p>
-                  {selectedOrder.items.map((item) => (
-                    <div key={item.productId} className="flex gap-3 mb-3">
+                  {selectedOrder.items.map((item, index) => (
+                    // Pieces deleted from the shop all have an empty product id.
+                    <div key={item.productId || index} className="flex gap-3 mb-3">
                       <div className="relative h-14 w-12 shrink-0 overflow-hidden rounded bg-stone-100">
-                        <Image src={item.imageUrl} alt={item.name} fill className="object-cover" />
+                        <Image src={item.imageUrl || "/placeholder-product.svg"} alt={item.name} fill className="object-cover" />
                       </div>
                       <div className="flex-1 text-sm">
                         <p className="font-medium">{item.name}</p>

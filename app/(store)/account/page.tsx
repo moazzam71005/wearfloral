@@ -118,10 +118,11 @@ export default function AccountPage() {
                 </div>
               </div>
               <div className="mt-3 flex gap-3 overflow-x-auto">
-                {order.items.map((item) => (
-                  <div key={item.productId} className="flex shrink-0 items-center gap-2">
+                {order.items.map((item, index) => (
+                  // Pieces deleted from the shop all have an empty product id.
+                  <div key={item.productId || index} className="flex shrink-0 items-center gap-2">
                     <div className="relative h-14 w-12 overflow-hidden rounded bg-stone-100">
-                      <Image src={item.imageUrl} alt={item.name} fill className="object-cover" />
+                      <Image src={item.imageUrl || "/placeholder-product.svg"} alt={item.name} fill className="object-cover" />
                     </div>
                     <div className="text-xs">
                       <p className="font-medium line-clamp-1">{item.name}</p>
