@@ -16,6 +16,7 @@ import {
   getStockChanges,
   sortProductsForDisplay,
 } from "@/lib/products";
+import { buildUploadPath } from "@/lib/upload-path";
 import type {
   CustomerWithStats,
   Order,
@@ -62,8 +63,7 @@ interface DataContextValue {
 const DataContext = createContext<DataContextValue | null>(null);
 
 async function uploadProductImage(file: File, productCode: string): Promise<string> {
-  const ext = file.name.split(".").pop() ?? "jpg";
-  const path = `${productCode}-${Date.now()}.${ext}`;
+  const path = buildUploadPath(productCode, file.name);
   const { error } = await supabase.storage
     .from(PRODUCT_IMAGE_BUCKET)
     .upload(path, file, { upsert: true });
@@ -82,8 +82,7 @@ async function uploadProductImages(files: File[], productCode: string): Promise<
 }
 
 async function uploadReviewImage(file: File): Promise<string> {
-  const ext = file.name.split(".").pop() ?? "jpg";
-  const path = `review-${Date.now()}.${ext}`;
+  const path = buildUploadPath("review", file.name);
   const { error } = await supabase.storage
     .from(REVIEW_IMAGE_BUCKET)
     .upload(path, file, { upsert: true });
