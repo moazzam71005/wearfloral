@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Loader2, Mail } from "lucide-react";
 import { useCustomerAuth } from "@/context/CustomerAuthContext";
 import {
@@ -42,10 +42,12 @@ export default function SignupPage() {
   const [resendMessage, setResendMessage] = useState("");
   const [resending, setResending] = useState(false);
 
-  if (isAuthenticated && !pendingEmail) {
-    router.replace(next);
-    return null;
-  }
+  const signedIn = isAuthenticated && !pendingEmail;
+  useEffect(() => {
+    if (signedIn) router.replace(next);
+  }, [signedIn, next, router]);
+
+  if (signedIn) return null;
 
   const update = (key: string, value: string) =>
     setForm((prev) => ({ ...prev, [key]: value }));
@@ -78,10 +80,7 @@ export default function SignupPage() {
 
     if (result.needsVerification) {
       setPendingEmail(result.email);
-      return;
     }
-
-    router.replace(next);
   };
 
   const handleResend = async () => {

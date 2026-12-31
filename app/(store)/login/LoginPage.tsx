@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Loader2 } from "lucide-react";
 import { useCustomerAuth } from "@/context/CustomerAuthContext";
 import { validateEmail, validatePassword } from "@/lib/validation";
@@ -23,10 +23,11 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
 
-  if (isAuthenticated) {
-    router.replace(next);
-    return null;
-  }
+  useEffect(() => {
+    if (isAuthenticated) router.replace(next);
+  }, [isAuthenticated, next, router]);
+
+  if (isAuthenticated) return null;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -40,9 +41,8 @@ export default function LoginPage() {
     if (Object.keys(errors).length > 0) return;
 
     setLoading(true);
-    const ok = await signIn(email, password);
+    await signIn(email, password);
     setLoading(false);
-    if (ok) router.replace(next);
   };
 
   return (
