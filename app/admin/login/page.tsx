@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Loader2, Lock } from "lucide-react";
 import { useAdminAuth } from "@/context/AdminAuthContext";
@@ -10,32 +10,24 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
 export default function AdminLoginPage() {
-  const { login, isAuthenticated, error: authError } = useAdminAuth();
+  const { login, isAuthenticated, error } = useAdminAuth();
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
-  const [localError, setLocalError] = useState("");
 
-  if (isAuthenticated) {
-    router.replace("/admin");
-    return null;
-  }
+  useEffect(() => {
+    if (isAuthenticated) router.replace("/admin");
+  }, [isAuthenticated, router]);
+
+  if (isAuthenticated) return null;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setLocalError("");
     setLoading(true);
-    const ok = await login(email, password);
+    await login(email, password);
     setLoading(false);
-    if (ok) {
-      router.replace("/admin");
-    } else {
-      setLocalError(authError || "Invalid credentials.");
-    }
   };
-
-  const displayError = localError || authError;
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-stone-950 px-4">
@@ -90,9 +82,9 @@ export default function AdminLoginPage() {
               />
             </div>
 
-            {displayError && (
-              <p className="rounded-lg bg-red-500/10 px-4 py-2 text-sm text-red-400">
-                {displayError}
+            {error && (
+              <p role="alert" className="rounded-lg bg-red-500/10 px-4 py-2 text-sm text-red-400">
+                {error}
               </p>
             )}
 
