@@ -1,4 +1,4 @@
-import type { CartItem } from "./types";
+import type { CartItem, Product } from "./types";
 
 function isCartItem(value: unknown): value is CartItem {
   if (typeof value !== "object" || value === null) return false;
@@ -21,4 +21,20 @@ export function parseCart(stored: string | null): CartItem[] {
   } catch {
     return [];
   }
+}
+
+/** Carts are kept between visits, so show today's name, photo and price for each piece. */
+export function withCurrentDetails(items: CartItem[], products: Product[]): CartItem[] {
+  const byId = new Map(products.map((product) => [product.id, product]));
+  return items.map((item) => {
+    const product = byId.get(item.productId);
+    if (!product) return item;
+    return {
+      productId: item.productId,
+      name: product.name,
+      imageUrl: product.imageUrl,
+      discountPrice: product.discountPrice,
+      displayPrice: product.displayPrice,
+    };
+  });
 }

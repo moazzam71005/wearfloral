@@ -8,7 +8,8 @@ import {
   useMemo,
   useState,
 } from "react";
-import { parseCart } from "@/lib/cart-storage";
+import { useData } from "@/context/DataContext";
+import { parseCart, withCurrentDetails } from "@/lib/cart-storage";
 import type { CartItem } from "@/lib/types";
 
 interface CartContextValue {
@@ -30,7 +31,12 @@ const CartContext = createContext<CartContextValue | null>(null);
 const CART_STORAGE_KEY = "wearfloral-cart";
 
 export function CartProvider({ children }: { children: React.ReactNode }) {
-  const [items, setItems] = useState<CartItem[]>([]);
+  const { allProducts } = useData();
+  const [savedItems, setItems] = useState<CartItem[]>([]);
+  const items = useMemo(
+    () => withCurrentDetails(savedItems, allProducts),
+    [savedItems, allProducts]
+  );
   const [isOpen, setIsOpen] = useState(false);
   const [hydrated, setHydrated] = useState(false);
 
